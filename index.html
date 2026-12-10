@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -309,7 +309,7 @@
     /* STATS GRID */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -349,6 +349,7 @@
     .c-blue { color: var(--blue); }
     .c-purple { color: var(--purple); }
     .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
 
     /* MAIN TABS */
     .tabs-bar {
@@ -1026,6 +1027,8 @@
     .hidden { display: none !important; }
 
     @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-card.stat-sold { grid-column: 1 / -1; }
       .cards-grid { grid-template-columns: repeat(2, 1fr); }
       .forms-grid { grid-template-columns: 1fr; }
     }
@@ -1134,7 +1137,7 @@
     <div class="stat-card">
       <div class="stat-label" data-i18n="total_tires">Всего шин</div>
       <div class="stat-value c-orange" id="statTotal">0</div>
-      <div class="stat-sub"><span data-i18n="sold_today">Продано сегодня</span>: <strong id="statSoldToday">0</strong></div>
+      <div class="stat-sub" data-i18n="pcs">шт</div>
     </div>
     <div class="stat-card">
       <div class="stat-label" data-i18n="main_wh">Общий склад</div>
@@ -1150,6 +1153,11 @@
       <div class="stat-label" data-i18n="vulkan_wh">Вулканизация</div>
       <div class="stat-value c-green" id="statVulkan">0</div>
       <div class="stat-sub" data-i18n="pcs">шт</div>
+    </div>
+    <div class="stat-card stat-sold">
+      <div class="stat-label" data-i18n="sold_total">Продано всего</div>
+      <div class="stat-value c-red" id="statSoldTotal">0</div>
+      <div class="stat-sub"><span data-i18n="sold_today">Продано сегодня</span>: <strong id="statSoldToday">0</strong></div>
     </div>
   </section>
 
@@ -1531,6 +1539,7 @@
       subtitle: "Учёт шинного склада",
       total_tires: "Всего шин",
       sold_today: "Продано сегодня",
+      sold_total: "Продано всего",
       main_wh: "Общий склад",
       uzum_wh: "Uzum склад",
       vulkan_wh: "Вулканизация",
@@ -1616,6 +1625,7 @@
       subtitle: "Шина склади ҳисоби",
       total_tires: "Жами шиналар",
       sold_today: "Бугун сотилди",
+      sold_total: "Жами сотилди",
       main_wh: "Общий склад",
       uzum_wh: "Uzum склад",
       vulkan_wh: "Вулканизация",
