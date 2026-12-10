@@ -3,1616 +3,2805 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BARS Sklad — Учёт шин</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>BARS SKLAD — Учёт шинного склада</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --bg2: #0d1424;
-      --card: rgba(17, 25, 44, 0.88);
-      --card-solid: #11192c;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.35);
+      --bg-base: #070b14;
+      --bg-card: #111726;
+      --bg-card-2: #161e31;
+      --bg-inner: #0b101d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --text-muted: #8b9bb4;
+      --orange: #f59e0b;
+      --orange-glow: rgba(245, 158, 11, 0.25);
+      --blue: #38bdf8;
+      --purple: #a855f7;
       --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.14);
       --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.15);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.15);
-      --purple: #8b5cf6;
       --radius: 16px;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0;
-      background: radial-gradient(circle at top right, #13203d 0%, var(--bg) 52%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    button, input, select { font-family: inherit; }
-    .hidden { display: none !important; }
 
-    /* Login Screen */
-    .login-wrap {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 10%, #141e35 0%, var(--bg-base) 45%, #050810 100%);
+      color: var(--text);
       min-height: 100vh;
+      padding: 16px 14px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    /* LOGIN SCREEN OVERLAY */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 20%, #16223d 0%, #070b14 65%, #04060c 100%);
+      z-index: 5000;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
+
     .login-card {
       width: 100%;
       max-width: 400px;
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(22, 30, 49, 0.96), rgba(14, 19, 32, 0.98));
+      border: 1px solid var(--border-hover);
       border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-      animation: fadeUp .35s ease;
-    }
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .brand-logo {
-      width: 44px; height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      display: grid; place-items: center;
-      font-weight: 900; font-size: 18px; letter-spacing: 0.5px;
-      box-shadow: 0 8px 22px var(--accent-glow);
-    }
-    .login-title { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
-    .login-sub { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .input, .select {
-      width: 100%;
-      padding: 12px 14px;
-      background: #0a1020;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-    .input:focus, .select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    }
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform .12s, opacity .2s, background .2s;
-      color: #fff;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: linear-gradient(135deg, #2563eb, #3b82f6); box-shadow: 0 6px 18px var(--accent-glow); }
-    .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
-    .btn-red { background: linear-gradient(135deg, #dc2626, #ef4444); }
-    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #0b1120; }
-    .btn-ghost { background: rgba(148, 163, 184, 0.12); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
-    .btn-block { width: 100%; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .err-box {
-      background: var(--red-bg);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 14px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: fadeSlide 0.25s ease;
     }
 
-    /* App Layout */
-    .app {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px 14px 90px;
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 12px;
-    }
-    .top-left { display: flex; align-items: center; gap: 10px; }
-    .top-title { font-weight: 800; font-size: 16px; line-height: 1.2; }
-    .role-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11px; font-weight: 700;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(59, 130, 246, 0.16); color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-    }
-    .sync-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      display: inline-block;
-    }
-    .sync-dot.off { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .lang-btn {
-      background: #0a1020;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Manager Bar */
-    .mgr-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(139, 92, 246, 0.14));
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-    }
-    .mgr-info { font-size: 13px; font-weight: 700; color: #fde68a; }
-    .mgr-switch { display: flex; gap: 6px; flex-wrap: wrap; }
-    .mgr-tab {
-      padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.7); color: var(--muted);
-      cursor: pointer;
-    }
-    .mgr-tab.active {
-      background: var(--amber); color: #0b1120; border-color: var(--amber);
-    }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 980px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 560px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 13px;
-      animation: fadeUp .25s ease;
-    }
-    .stat-card.red-card {
-      background: linear-gradient(145deg, rgba(220, 38, 38, 0.25), rgba(127, 29, 29, 0.22));
-      border-color: rgba(239, 68, 68, 0.48);
-    }
-    .stat-card.green-card {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(6, 78, 59, 0.18));
-      border-color: rgba(16, 185, 129, 0.42);
-    }
-    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-    .stat-card.red-card .stat-label { color: #fecaca; }
-    .stat-val { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
-    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
-    }
-    .nav-tab {
-      white-space: nowrap;
-      padding: 10px 15px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all .2s;
-    }
-    .nav-tab.active {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 6px 18px var(--accent-glow);
-    }
-
-    /* Search Bar */
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .search-input {
-      flex: 1;
-      min-width: 220px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--accent); }
-
-    /* Warehouse Accordions */
-    .wh-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 12px;
-      overflow: hidden;
-    }
-    .wh-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      cursor: pointer;
-      user-select: none;
-      background: rgba(15, 23, 42, 0.55);
-    }
-    .wh-head:hover { background: rgba(30, 41, 59, 0.65); }
-    .wh-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
-    .wh-count {
-      font-size: 12px; font-weight: 700;
-      padding: 3px 10px; border-radius: 999px;
-      background: rgba(59, 130, 246, 0.18); color: #93c5fd;
-    }
-    .wh-arrow { transition: transform .22s; font-size: 14px; color: var(--muted); }
-    .wh-box.open .wh-arrow { transform: rotate(180deg); }
-    .wh-body { display: none; padding: 12px; border-top: 1px solid var(--border); }
-    .wh-box.open .wh-body { display: block; }
-
-    /* Tire Item Cards */
-    .tire-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-      gap: 10px;
-    }
-    .tire-card {
-      background: #0a1020;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
+    .login-brand {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      transition: border-color .2s;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
     }
-    .tire-card.low-stock { border-color: rgba(245, 158, 11, 0.55); }
-    .tire-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .tire-size { font-size: 17px; font-weight: 800; color: #fff; }
-    .tire-model { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .qty-badge {
-      padding: 4px 10px;
-      border-radius: 10px;
+
+    .login-brand .brand-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .login-brand h2 {
+      font-size: 20px;
       font-weight: 800;
-      font-size: 13px;
-      background: var(--green-bg);
-      color: #34d399;
-      white-space: nowrap;
+      letter-spacing: 0.4px;
     }
-    .qty-badge.low { background: var(--amber-bg); color: #fbbf24; }
-    .tire-meta {
-      display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted);
-    }
-    .meta-tag {
-      background: rgba(148, 163, 184, 0.1);
-      padding: 3px 8px;
-      border-radius: 7px;
-    }
-    .price-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap;
-      background: rgba(15, 23, 42, 0.85);
-      padding: 8px 10px;
-      border-radius: 10px;
+
+    .login-brand p {
       font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
-    .tire-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
-    /* Panel / Form Cards */
-    .panel {
-      background: var(--card);
+    /* TOPBAR */
+    .topbar {
+      background: linear-gradient(180deg, rgba(22, 30, 49, 0.9), rgba(15, 21, 36, 0.95));
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 14px;
-    }
-    .panel-title { font-size: 16px; font-weight: 800; margin: 0 0 12px; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    /* Stepper */
-    .stepper {
-      display: flex; align-items: center; gap: 6px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .step-btn {
-      width: 40px; height: 42px;
-      border-radius: 11px;
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      box-shadow: 0 0 22px rgba(0, 131, 62, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      letter-spacing: 0.2px;
+    }
+
+    .sync-pill.syncing {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .sync-pill.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .refresh-btn {
+      background: var(--bg-inner);
+      color: var(--text-muted);
       border: 1px solid var(--border);
-      background: #0f172a;
-      color: #fff;
-      font-size: 20px; font-weight: 800;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .refresh-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    .role-badge-static {
+      background: var(--bg-inner);
+      color: var(--text);
+      border: 1px solid var(--border-hover);
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-badge-static::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .role-select {
+      background: var(--bg-inner);
+      color: var(--orange);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
       cursor: pointer;
     }
-    .stepper .input { text-align: center; font-weight: 800; }
 
-    /* History Bank Style */
-    .hist-list { display: flex; flex-direction: column; gap: 8px; }
-    .hist-item {
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .lang-switch {
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--orange);
+      color: #090d16;
+      box-shadow: 0 0 12px var(--orange-glow);
+    }
+
+    /* RUKOVODITEL READ-ONLY BANNER */
+    .readonly-banner {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      border-radius: 13px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      background: #0a1020;
-      border: 1px solid var(--border);
-      border-left-width: 4px;
-      border-radius: 13px;
-      padding: 11px 13px;
-    }
-    .hist-item.in { border-left-color: var(--green); }
-    .hist-item.sale { border-left-color: var(--red); }
-    .hist-item.transfer { border-left-color: var(--accent); }
-    .hist-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .hist-ico {
-      width: 36px; height: 36px; border-radius: 10px;
-      display: grid; place-items: center; font-size: 16px; font-weight: 800; flex-shrink: 0;
-    }
-    .hist-item.in .hist-ico { background: var(--green-bg); color: var(--green); }
-    .hist-item.sale .hist-ico { background: var(--red-bg); color: var(--red); }
-    .hist-item.transfer .hist-ico { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
-    .hist-title { font-weight: 700; font-size: 14px; }
-    .hist-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .hist-right { text-align: right; flex-shrink: 0; }
-    .hist-qty { font-weight: 800; font-size: 15px; }
-    .hist-item.in .hist-qty { color: #34d399; }
-    .hist-item.sale .hist-qty { color: #f87171; }
-    .hist-item.transfer .hist-qty { color: #60a5fa; }
-
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px; z-index: 90;
-    }
-    .modal {
-      width: 100%; max-width: 440px;
-      background: #11192c;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-      animation: fadeUp .2s ease;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-title { font-size: 17px; font-weight: 800; margin: 0; }
-    .close-x {
-      background: transparent; border: none; color: var(--muted);
-      font-size: 22px; cursor: pointer; line-height: 1;
+      margin-bottom: 14px;
     }
 
-    /* Toast */
-    .toast-wrap {
-      position: fixed; bottom: 18px; right: 18px; left: 18px;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
-      pointer-events: none; z-index: 120;
-    }
-    .toast {
-      pointer-events: auto;
-      background: #0f172a;
+    .stat-card {
+      background: linear-gradient(180deg, rgba(20, 27, 45, 0.9), rgba(14, 19, 32, 0.95));
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      color: var(--text);
-      padding: 11px 15px;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      line-height: 1.1;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .c-orange { color: var(--orange); }
+    .c-blue { color: var(--blue); }
+    .c-purple { color: var(--purple); }
+    .c-green { color: var(--green); }
+    .c-red { color: #f87171; }
+
+    /* MAIN TABS */
+    .tabs-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 12px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-      animation: fadeUp .2s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
     }
-    .toast.ok { border-left-color: var(--green); }
-    .toast.err { border-left-color: var(--red); }
-    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 13px; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--orange);
+    }
+
+    /* SEARCH BAR */
+    .search-wrap {
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 11px 18px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-box:focus {
+      border-color: var(--orange);
+    }
+
+    .search-box::placeholder {
+      color: #607089;
+    }
+
+    /* ACCORDION WAREHOUSE SECTIONS */
+    .wh-accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wh-section {
+      background: linear-gradient(180deg, rgba(19, 26, 43, 0.95), rgba(14, 19, 32, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wh-section.open {
+      border-color: var(--border-hover);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .wh-header {
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s ease;
+    }
+
+    .wh-header:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .wh-header-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .wh-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+
+    .wh-logo.main {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .wh-logo.uzum {
+      background: linear-gradient(135deg, #8f3dff, #7000ff);
+      box-shadow: 0 0 18px rgba(112, 0, 255, 0.45);
+    }
+
+    .wh-logo.vulkan {
+      background: linear-gradient(135deg, #34d399, #059669);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+    }
+
+    .wh-title-wrap h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .wh-title-wrap span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .wh-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wh-count-pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+    }
+
+    .wh-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.28s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .wh-section.open .wh-arrow {
+      transform: rotate(180deg);
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--orange);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .wh-body {
+      display: none;
+      padding: 4px 16px 16px;
+      border-top: 1px dashed var(--border);
+      animation: fadeSlide 0.24s ease;
+    }
+
+    .wh-section.open .wh-body {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .tire-card {
+      background: linear-gradient(180deg, #151d30 0%, #0f1524 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tire-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tire-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .size-pill {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.13);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .price-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .brz-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .edit-price-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fbbf24;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .edit-price-btn:hover {
+      background: rgba(245, 158, 11, 0.26);
+    }
+
+    .card-info-box {
+      background: var(--bg-inner);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .party-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .qty-val {
+      font-size: 20px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .qty-val span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .qty-low { color: var(--orange); }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-sell {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-sell:hover { filter: brightness(1.08); }
+    .btn-sell:active { transform: scale(0.97); }
+
+    .btn-transfer {
+      background: #1a2234;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-transfer:hover {
+      background: #222c42;
+      border-color: var(--border-hover);
+    }
+    .btn-transfer:active { transform: scale(0.97); }
+
+    .btn-disabled-view {
+      opacity: 0.42;
+      cursor: not-allowed !important;
+      pointer-events: none;
+    }
+
+    /* PANEL CONTAINERS */
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      animation: fadeSlide 0.2s ease both;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: var(--orange);
+      color: #090d16;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .zero-badge {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ok-badge {
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* FORMS GRID & STEPPER */
+    .forms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .forms-grid.single-col {
+      grid-template-columns: 1fr;
+      max-width: 540px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-input:focus { border-color: var(--orange); }
+
+    .sell-summary-box {
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .num-stepper {
+      display: flex;
+      align-items: stretch;
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .num-stepper:focus-within {
+      border-color: var(--orange);
+    }
+
+    .num-stepper .form-input {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 6px;
+      min-width: 0;
+    }
+
+    .step-btn {
+      width: 46px;
+      flex-shrink: 0;
+      border: none;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .step-btn.minus {
+      border-right: 1px solid var(--border);
+      color: #f87171;
+    }
+
+    .step-btn.plus {
+      border-left: 1px solid var(--border);
+      color: #34d399;
+    }
+
+    .step-btn:hover { background: rgba(255, 255, 255, 0.09); }
+    .step-btn:active {
+      background: rgba(245, 158, 11, 0.18);
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #090d16;
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:disabled, .btn-sell:disabled { opacity: 0.6; cursor: wait; }
+
+    /* HISTORY */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-row {
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hist-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hist-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .hist-income { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+    .hist-sale { background: rgba(239, 68, 68, 0.16); color: var(--red); }
+    .hist-transfer { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
+
+    .hist-title { font-size: 13px; font-weight: 600; }
+    .hist-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .hist-right { text-align: right; flex-shrink: 0; }
+    .hist-qty { font-size: 14px; font-weight: 800; }
+    .hist-sum { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hover);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-hover);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transition: all 0.28s ease;
+      z-index: 6000;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .forms-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+      .cards-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 12px 14px; }
+      .wh-header { padding: 14px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN -->
-  <div id="loginScreen" class="login-wrap">
-    <div class="login-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <div class="brand-badge" style="margin:0;">
-          <div class="brand-logo">BARS</div>
-          <div>
-            <div style="font-weight:800;font-size:17px;">BARS Sklad</div>
-            <div style="font-size:11px;color:var(--muted);">Real-time Sync</div>
-          </div>
-        </div>
-        <button class="lang-btn" id="loginLangBtn" type="button">UZ / RU</button>
+<!-- LOGIN OVERLAY -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <mask id="barsCutoutLogin">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M4,46 L38,38 L16,56 L47,63 L12,82 L3,74 Z" fill="#000000"/>
+              <polygon points="61,35 72,37 66,41" fill="#000000"/>
+            </mask>
+          </defs>
+          <g fill="#00833E" mask="url(#barsCutoutLogin)">
+            <path d="M50,6 A44,44 0 1,1 14,76 L21,71 A36,36 0 1,0 16,38 L9,35 A44,44 0 0,1 50,6 Z"/>
+            <path d="M12,41 L35,23 C37,20 40,21 44,23 C54,23 64,25 71,29 C77,33 82,38 86,43 C87,46 84,51 79,52 C74,52 70,50 67,53 C64,56 66,61 72,62 C75,62 76,65 73,67 C68,72 62,74 57,72 C55,70 55,66 53,64 L16,80 L10,54 L36,41 L10,45 Z"/>
+          </g>
+        </svg>
       </div>
-      <h1 class="login-title" data-i18n="loginTitle">Вход в систему</h1>
-      <p class="login-sub" data-i18n="loginSub">Введите ваш логин и пароль сотрудника</p>
-      <div id="loginErr" class="err-box hidden"></div>
-      <form id="loginForm">
-        <div class="field">
-          <label data-i18n="loginLbl">Логин</label>
-          <input id="loginUser" class="input" type="text" autocomplete="username" required />
-        </div>
-        <div class="field">
-          <label data-i18n="passLbl">Пароль</label>
-          <input id="loginPass" class="input" type="password" autocomplete="current-password" required />
-        </div>
-        <button class="btn btn-primary btn-block" type="submit" data-i18n="enterBtn">Войти</button>
-      </form>
+      <h2>BARS SKLAD</h2>
+      <p data-i18n="login_subtitle">Вход в систему учёта склада</p>
     </div>
+
+    <div class="form-group">
+      <label data-i18n="lbl_login">Логин</label>
+      <input type="text" class="form-input" id="loginUser" placeholder="Логин" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label data-i18n="lbl_pass">Пароль</label>
+      <input type="password" class="form-input" id="loginPass" placeholder="••••••" onkeydown="if(event.key==='Enter') submitLogin()">
+    </div>
+    <button class="btn-primary" onclick="submitLogin()" data-i18n="btn_login">Войти</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" title="BARS">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <mask id="barsCutout">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M4,46 L38,38 L16,56 L47,63 L12,82 L3,74 Z" fill="#000000"/>
+              <polygon points="61,35 72,37 66,41" fill="#000000"/>
+            </mask>
+          </defs>
+          <g fill="#00833E" mask="url(#barsCutout)">
+            <path d="M50,6 A44,44 0 1,1 14,76 L21,71 A36,36 0 1,0 16,38 L9,35 A44,44 0 0,1 50,6 Z"/>
+            <path d="M12,41 L35,23 C37,20 40,21 44,23 C54,23 64,25 71,29 C77,33 82,38 86,43 C87,46 84,51 79,52 C74,52 70,50 67,53 C64,56 66,61 72,62 C75,62 76,65 73,67 C68,72 62,74 57,72 C55,70 55,66 53,64 L16,80 L10,54 L36,41 L10,45 Z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>
+          BARS SKLAD
+          <span class="sync-pill syncing" id="syncPill">...</span>
+        </h1>
+        <p data-i18n="subtitle">Учёт шинного склада</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="refresh-btn" onclick="manualRefresh()" title="Обновить">🔄</button>
+
+      <div class="role-badge-static hidden" id="singleRoleBadge"></div>
+
+      <select class="role-select hidden" id="rukovoditelViewSelect" onchange="changeRukovoditelView(this.value)">
+        <option value="rukovoditel" id="optViewRuk">👁 Руководитель (Все)</option>
+        <option value="prodovets" id="optViewProd">👁 Как Продавец</option>
+        <option value="kassir" id="optViewKas">👁 Как Кассир</option>
+      </select>
+
+      <div class="lang-switch">
+        <button class="lang-btn" id="btnUz" onclick="changeLang('uz')">O'Z</button>
+        <button class="lang-btn active" id="btnRu" onclick="changeLang('ru')">RU</button>
+      </div>
+
+      <button class="logout-btn" onclick="logoutUser()" data-i18n="btn_logout">Выйти</button>
+    </div>
+  </header>
+
+  <!-- RUKOVODITEL READ-ONLY NOTICE -->
+  <div class="readonly-banner hidden" id="readonlyBanner">
+    <span id="readonlyBannerText">👁 Режим Руководителя: полный доступ ко всем разделам (только просмотр, без права изменений)</span>
   </div>
 
-  <!-- MAIN APP -->
-  <div id="appScreen" class="app hidden">
-    <div class="topbar">
-      <div class="top-left">
-        <div class="brand-logo" style="width:38px;height:38px;font-size:14px;">BARS</div>
-        <div>
-          <div class="top-title">BARS Sklad</div>
-          <div style="display:flex;align-items:center;gap:7px;margin-top:2px;">
-            <span class="role-pill" id="roleBadge"></span>
-            <span class="sync-dot" id="syncDot" title="Realtime"></span>
+  <!-- 4 STAT CARDS -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label" data-i18n="total_tires">Всего шин</div>
+      <div class="stat-value c-orange" id="statTotal">0</div>
+      <div class="stat-sub">
+        <span data-i18n="sold_today">Продано сегодня</span>: <strong class="c-green" id="statSoldToday">0</strong>
+        &nbsp;•&nbsp;
+        <span data-i18n="sold_total">Всего</span>: <strong class="c-red" id="statSoldTotal">0</strong>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" data-i18n="main_wh">Общий склад</div>
+      <div class="stat-value c-blue" id="statMain">0</div>
+      <div class="stat-sub" data-i18n="pcs">шт</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" data-i18n="uzum_wh">Uzum склад</div>
+      <div class="stat-value c-purple" id="statUzum">0</div>
+      <div class="stat-sub" data-i18n="pcs">шт</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" data-i18n="vulkan_wh">Вулканизация</div>
+      <div class="stat-value c-green" id="statVulkan">0</div>
+      <div class="stat-sub" data-i18n="pcs">шт</div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="stock" onclick="switchTab('stock')">
+      <span>📦</span> <span data-i18n="tab_stock">Склад</span>
+    </button>
+    <button class="tab-btn" data-tab="sizes" onclick="switchTab('sizes')">
+      <span>📏</span> <span data-i18n="tab_sizes">Размеры</span>
+    </button>
+    <button class="tab-btn" data-tab="ops" id="tabOpsBtn" onclick="switchTab('ops')">
+      <span>+</span> <span data-i18n="tab_ops">Приход / Перевод</span>
+    </button>
+    <button class="tab-btn" data-tab="sell" onclick="switchTab('sell')">
+      <span>💰</span> <span data-i18n="tab_sell">Продажа</span>
+    </button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
+      <span>🕒</span> <span data-i18n="tab_history">История</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: 3 WAREHOUSE ACCORDIONS -->
+  <section id="tab-stock">
+    <div class="search-wrap">
+      <input type="text" class="search-box" id="searchInput" oninput="renderStock()" placeholder="Поиск: размер, модель, партия №...">
+    </div>
+
+    <div class="wh-accordion-list">
+      <!-- 1. Общий склад -->
+      <div class="wh-section open" id="sec-main">
+        <div class="wh-header" onclick="toggleWarehouse('main')">
+          <div class="wh-header-left">
+            <div class="wh-logo main">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>
+                <rect x="7" y="13" width="4" height="4" rx="0.5"/>
+                <rect x="13" y="13" width="4" height="4" rx="0.5"/>
+                <rect x="10" y="8" width="4" height="4" rx="0.5"/>
+              </svg>
+            </div>
+            <div class="wh-title-wrap">
+              <h3 data-i18n="main_wh">Общий склад</h3>
+              <span id="sub-main">0 позиций</span>
+            </div>
+          </div>
+          <div class="wh-header-right">
+            <span class="wh-count-pill c-blue" id="pill-main">0 шт</span>
+            <div class="wh-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
           </div>
         </div>
+        <div class="wh-body">
+          <div class="cards-grid" id="grid-main"></div>
+        </div>
       </div>
-      <div class="top-actions">
-        <button class="lang-btn" id="appLangBtn" type="button">RU</button>
-        <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button">↻</button>
-        <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button" data-i18n="logout">Выход</button>
-      </div>
-    </div>
 
-    <!-- MANAGER VIEW SWITCHER -->
-    <div id="managerBar" class="mgr-bar hidden">
-      <div class="mgr-info" data-i18n="mgrBanner">👁 Режим руководителя (только просмотр, без изменений)</div>
-      <div class="mgr-switch">
-        <button class="mgr-tab" data-view="cashier" id="mgrViewCashier" type="button" data-i18n="viewCashier">Окно Кассира</button>
-        <button class="mgr-tab" data-view="seller" id="mgrViewSeller" type="button" data-i18n="viewSeller">Окно Продавца</button>
-      </div>
-    </div>
-
-    <!-- STATS -->
-    <div class="stats-grid" id="statsGrid"></div>
-
-    <!-- TABS -->
-    <div class="nav-tabs" id="navTabs"></div>
-
-    <!-- TAB: WAREHOUSES -->
-    <div id="tabWarehouses">
-      <div class="search-row">
-        <input id="searchBox" class="search-input" type="text" placeholder="Поиск по размеру, модели, партии..." />
-        <button class="btn btn-ghost btn-sm" id="lowStockFilterBtn" type="button" data-i18n="lowOnly">Мало (≤5)</button>
-      </div>
-      <div id="warehousesContainer"></div>
-    </div>
-
-    <!-- TAB: KIRIM (SELLER) -->
-    <div id="tabKirim" class="hidden">
-      <div class="panel">
-        <h3 class="panel-title" data-i18n="kirimTitle">Приход на Общий склад</h3>
-        <form id="kirimForm">
-          <div class="form-grid">
-            <div class="field">
-              <label data-i18n="selectCatalog">Шина из каталога</label>
-              <select id="kirimCatalogSel" class="select" required></select>
+      <!-- 2. Uzum склад -->
+      <div class="wh-section" id="sec-uzum">
+        <div class="wh-header" onclick="toggleWarehouse('uzum')">
+          <div class="wh-header-left">
+            <div class="wh-logo uzum">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.5c.8 0 1.4.4 1.6 1-.9.5-1.5 1.3-1.6 2.2-.6-.2-1.1-.8-1.1-1.5 0-.9.5-1.7 1.1-1.7z"/>
+                <circle cx="9.2" cy="8.2" r="2.2"/>
+                <circle cx="14.8" cy="8.2" r="2.2"/>
+                <circle cx="7.2" cy="12.2" r="2.1"/>
+                <circle cx="12" cy="12" r="2.2"/>
+                <circle cx="16.8" cy="12.2" r="2.1"/>
+                <circle cx="9.5" cy="16" r="2.1"/>
+                <circle cx="14.5" cy="16" r="2.1"/>
+                <circle cx="12" cy="19.5" r="2"/>
+              </svg>
             </div>
-            <div class="field">
-              <label data-i18n="partiya">Партия №</label>
-              <input id="kirimPartiya" class="input" type="text" placeholder="P-01" required />
-            </div>
-            <div class="field">
-              <label data-i18n="qty">Количество</label>
-              <div class="stepper">
-                <button class="step-btn" type="button" onclick="stepVal('kirimQty', -1, 1)">−</button>
-                <input id="kirimQty" class="input" type="number" min="1" value="4" required />
-                <button class="step-btn" type="button" onclick="stepVal('kirimQty', 1, 1)">+</button>
-              </div>
-            </div>
-            <div class="field">
-              <label data-i18n="costPrice">Таннарх / BRZ (сум)</label>
-              <input id="kirimCost" class="input" type="number" min="0" step="any" placeholder="0" required />
-            </div>
-            <div class="field">
-              <label data-i18n="sellPrice">Цена продажи (сум)</label>
-              <input id="kirimSell" class="input" type="number" min="0" step="any" placeholder="0" required />
+            <div class="wh-title-wrap">
+              <h3 data-i18n="uzum_wh">Uzum склад</h3>
+              <span id="sub-uzum">0 позиций</span>
             </div>
           </div>
-          <div style="margin-top:12px;">
-            <button class="btn btn-green" type="submit" data-i18n="kirimSave">Добавить на Общий склад</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- TAB: CATALOG (SELLER) -->
-    <div id="tabCatalog" class="hidden">
-      <div class="panel">
-        <h3 class="panel-title" data-i18n="catAddTitle">Добавить модель в каталог</h3>
-        <form id="catForm">
-          <div class="form-grid">
-            <div class="field">
-              <label data-i18n="brand">Бренд</label>
-              <input id="catBrand" class="input" type="text" value="BARS" required />
+          <div class="wh-header-right">
+            <span class="wh-count-pill c-purple" id="pill-uzum">0 шт</span>
+            <div class="wh-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
-            <div class="field">
-              <label data-i18n="model">Модель</label>
-              <input id="catModel" class="input" type="text" placeholder="UZ200 / Eco" required />
-            </div>
-            <div class="field">
-              <label data-i18n="size">Размер</label>
-              <input id="catSize" class="input" type="text" placeholder="195/65 R15" required />
-            </div>
-          </div>
-          <div style="margin-top:10px;">
-            <button class="btn btn-primary" type="submit" data-i18n="addBtn">Добавить</button>
-          </div>
-        </form>
-      </div>
-      <div class="panel">
-        <h3 class="panel-title" data-i18n="catListTitle">Каталог шин</h3>
-        <div id="catalogList" class="tire-grid"></div>
-      </div>
-    </div>
-
-    <!-- TAB: HISTORY -->
-    <div id="tabHistory" class="hidden">
-      <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <h3 class="panel-title" style="margin:0;" data-i18n="histTitle">История операций</h3>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-ghost btn-sm hist-flt active" data-flt="all" type="button" data-i18n="all">Все</button>
-            <button class="btn btn-ghost btn-sm hist-flt" data-flt="in" type="button" data-i18n="actIn">Приход</button>
-            <button class="btn btn-ghost btn-sm hist-flt" data-flt="transfer" type="button" data-i18n="actTr">Перемещение</button>
-            <button class="btn btn-ghost btn-sm hist-flt" data-flt="sale" type="button" data-i18n="actSale">Продажа</button>
           </div>
         </div>
-        <div id="historyList" class="hist-list"></div>
+        <div class="wh-body">
+          <div class="cards-grid" id="grid-uzum"></div>
+        </div>
+      </div>
+
+      <!-- 3. Вулканизация -->
+      <div class="wh-section" id="sec-vulkan">
+        <div class="wh-header" onclick="toggleWarehouse('vulkan')">
+          <div class="wh-header-left">
+            <div class="wh-logo vulkan">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="3.2"/>
+                <line x1="12" y1="3" x2="12" y2="8.8"/>
+                <line x1="4.5" y1="16.5" x2="9.3" y2="13.6"/>
+                <line x1="19.5" y1="16.5" x2="14.7" y2="13.6"/>
+              </svg>
+            </div>
+            <div class="wh-title-wrap">
+              <h3 data-i18n="vulkan_wh">Вулканизация</h3>
+              <span id="sub-vulkan">0 позиций</span>
+            </div>
+          </div>
+          <div class="wh-header-right">
+            <span class="wh-count-pill c-green" id="pill-vulkan">0 шт</span>
+            <div class="wh-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+          </div>
+        </div>
+        <div class="wh-body">
+          <div class="cards-grid" id="grid-vulkan"></div>
+        </div>
       </div>
     </div>
+  </section>
+
+  <!-- TAB 2: SIZES / CATALOG MATRIX -->
+  <section id="tab-sizes" class="hidden">
+    <div class="panel-box">
+      <div class="panel-title">
+        <span data-i18n="sizes_title">Каталог шин и остатки по размерам</span>
+        <button class="pill-btn prodovets-only write-action" id="btnAddCatalog" onclick="openModal('catalogModal')" data-i18n="add_catalog">+ Добавить в каталог</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="col_model">Модель / Размер</th>
+              <th data-i18n="filter_main">Общий</th>
+              <th>Uzum</th>
+              <th data-i18n="filter_vulkan">Вулканизация</th>
+              <th data-i18n="col_total">Всего</th>
+              <th data-i18n="col_price">Цена</th>
+            </tr>
+          </thead>
+          <tbody id="sizesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: INCOME & TRANSFER -->
+  <section id="tab-ops" class="hidden">
+    <div class="forms-grid" id="opsFormsGrid">
+      <!-- Income -->
+      <div class="panel-box prodovets-only" id="incomeBox">
+        <div class="panel-title" data-i18n="income_title">Приход товара (Общий склад)</div>
+        <div class="form-group">
+          <label data-i18n="lbl_model">Модель (из каталога или новая)</label>
+          <input type="text" class="form-input write-input" id="incModel" list="catalogModels" placeholder="BARS UZ200">
+          <datalist id="catalogModels"></datalist>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_size">Размер</label>
+          <input type="text" class="form-input write-input" id="incSize" list="catalogSizes" placeholder="195/65 R15">
+          <datalist id="catalogSizes"></datalist>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_party">Партия №</label>
+          <input type="text" class="form-input write-input" id="incParty" placeholder="P-110">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_qty">Количество (шт)</label>
+          <div class="num-stepper">
+            <button type="button" class="step-btn minus write-action" onclick="stepNum('incQty', -1)">−</button>
+            <input type="number" class="form-input write-input" id="incQty" value="10" min="1" step="1">
+            <button type="button" class="step-btn plus write-action" onclick="stepNum('incQty', 1)">+</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_cost">Себестоимость BRZ (сум)</label>
+          <div class="num-stepper">
+            <button type="button" class="step-btn minus write-action" onclick="stepNum('incCost', -1)">−</button>
+            <input type="number" class="form-input write-input" id="incCost" placeholder="420000" min="0" step="10000">
+            <button type="button" class="step-btn plus write-action" onclick="stepNum('incCost', 1)">+</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_price">Цена продажи (сум)</label>
+          <div class="num-stepper">
+            <button type="button" class="step-btn minus write-action" onclick="stepNum('incPrice', -1)">−</button>
+            <input type="number" class="form-input write-input" id="incPrice" placeholder="580000" min="0" step="10000">
+            <button type="button" class="step-btn plus write-action" onclick="stepNum('incPrice', 1)">+</button>
+          </div>
+        </div>
+        <button class="btn-primary write-action" id="btnAddIncome" onclick="submitIncome()" data-i18n="btn_add_income">Добавить приход</button>
+      </div>
+
+      <!-- Transfer -->
+      <div class="panel-box">
+        <div class="panel-title" data-i18n="transfer_title">Перевод между складами</div>
+        <div class="form-group">
+          <label data-i18n="lbl_select_tire">Выберите шину (из Общего склада)</label>
+          <select class="form-input write-input" id="opTransferItem"></select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_to_wh">Куда перевести?</label>
+          <select class="form-input write-input" id="opTransferTo">
+            <option value="uzum">Uzum</option>
+            <option value="vulkan" data-i18n="filter_vulkan">Вулканизация</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_qty">Количество (шт)</label>
+          <div class="num-stepper">
+            <button type="button" class="step-btn minus write-action" onclick="stepNum('opTransferQty', -1)">−</button>
+            <input type="number" class="form-input write-input" id="opTransferQty" value="1" min="1" step="1">
+            <button type="button" class="step-btn plus write-action" onclick="stepNum('opTransferQty', 1)">+</button>
+          </div>
+        </div>
+        <button class="btn-primary write-action" id="btnDoTabTransfer" onclick="submitTabTransfer()" data-i18n="btn_do_transfer">Перевести товар</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SELL -->
+  <section id="tab-sell" class="hidden">
+    <div class="forms-grid">
+      <div class="panel-box">
+        <div class="panel-title" data-i18n="sell_title">Продажа шин</div>
+        <div class="form-group">
+          <label data-i18n="lbl_wh">Склад</label>
+          <select class="form-input write-input" id="sellTabWh" onchange="populateSellTab()">
+            <option value="main" data-i18n="main_wh">Общий склад</option>
+            <option value="uzum" data-i18n="uzum_wh">Uzum склад</option>
+            <option value="vulkan" data-i18n="vulkan_wh">Вулканизация</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_select_sell_tire">Выберите шину</label>
+          <select class="form-input write-input" id="sellTabItem" onchange="syncSellTabMax()"></select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_qty">Количество (шт)</label>
+          <div class="num-stepper">
+            <button type="button" class="step-btn minus write-action" onclick="stepNum('sellTabQty', -1); updateSellTabSummary();">−</button>
+            <input type="number" class="form-input write-input" id="sellTabQty" value="1" min="1" step="1" oninput="updateSellTabSummary()">
+            <button type="button" class="step-btn plus write-action" onclick="stepNum('sellTabQty', 1); updateSellTabSummary();">+</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_price">Цена продажи (сум)</label>
+          <input type="number" class="form-input write-input" id="sellTabPrice" min="0" step="any" placeholder="0" oninput="updateSellTabSummary()">
+        </div>
+        <div class="sell-summary-box">
+          <span style="color: var(--text-muted);" data-i18n="lbl_total_sum">Итого сумма</span>
+          <strong class="c-green" id="sellTabSummary">0 сум</strong>
+        </div>
+        <button class="btn-sell write-action" id="btnDoTabSell" style="width: 100%; padding: 12px;" onclick="submitTabSell()" data-i18n="btn_do_sell">+ Оформить продажу</button>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">
+          <span data-i18n="recent_sales_title">Продажи</span>
+        </div>
+        <div class="history-list" id="sellTabList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: HISTORY -->
+  <section id="tab-history" class="hidden">
+    <div class="panel-box">
+      <div class="panel-title">
+        <span data-i18n="history_title">История операций</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: QUICK SELL -->
+<div class="modal" id="sellModal" onclick="backdropClose(event, 'sellModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 data-i18n="sell_modal_title">Продажа (+)</h3>
+      <button class="modal-close" onclick="closeModal('sellModal')">&times;</button>
+    </div>
+    <p id="sellItemInfo" style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;"></p>
+    <div class="form-group">
+      <label data-i18n="lbl_qty">Количество (шт)</label>
+      <div class="num-stepper">
+        <button type="button" class="step-btn minus" onclick="stepNum('modalSellQty', -1); updateModalSellSummary();">−</button>
+        <input type="number" class="form-input" id="modalSellQty" value="1" min="1" step="1" oninput="updateModalSellSummary()">
+        <button type="button" class="step-btn plus" onclick="stepNum('modalSellQty', 1); updateModalSellSummary();">+</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label data-i18n="lbl_price">Цена продажи (сум)</label>
+      <input type="number" class="form-input" id="modalSellPrice" min="0" step="any" oninput="updateModalSellSummary()">
+    </div>
+    <div class="sell-summary-box">
+      <span style="color: var(--text-muted);" data-i18n="lbl_total_sum">Итого сумма</span>
+      <strong class="c-green" id="modalSellSummary">0 сум</strong>
+    </div>
+    <button class="btn-sell" id="btnConfirmCardSell" style="width: 100%; padding: 12px;" onclick="confirmCardSell()" data-i18n="confirm_sell">+ Продано</button>
   </div>
+</div>
 
-  <!-- MODAL -->
-  <div id="modalBg" class="modal-bg hidden">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 class="modal-title" id="modalTitle"></h3>
-        <button class="close-x" id="modalClose" type="button">×</button>
-      </div>
-      <div id="modalBody"></div>
+<!-- MODAL: EDIT PRICE (PRODOVETS) -->
+<div class="modal" id="editPriceModal" onclick="backdropClose(event, 'editPriceModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 data-i18n="edit_price_title">Изменить цену</h3>
+      <button class="modal-close" onclick="closeModal('editPriceModal')">&times;</button>
     </div>
+    <p id="editPriceInfo" style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;"></p>
+    <div class="form-group">
+      <label data-i18n="lbl_cost">Себестоимость BRZ (сум)</label>
+      <input type="number" class="form-input" id="editCostInput" min="0" step="any">
+    </div>
+    <div class="form-group">
+      <label data-i18n="lbl_price">Цена продажи (сум)</label>
+      <input type="number" class="form-input" id="editSellInput" min="0" step="any">
+    </div>
+    <button class="btn-primary" onclick="confirmEditPrice()" data-i18n="btn_save">Сохранить</button>
   </div>
+</div>
 
-  <div class="toast-wrap" id="toastWrap"></div>
+<!-- MODAL: QUICK TRANSFER -->
+<div class="modal" id="transferModal" onclick="backdropClose(event, 'transferModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 data-i18n="modal_transfer_title">Перевод товара</h3>
+      <button class="modal-close" onclick="closeModal('transferModal')">&times;</button>
+    </div>
+    <p id="transferItemInfo" style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;"></p>
+    <div class="form-group">
+      <label data-i18n="lbl_to_wh">Куда перевести?</label>
+      <select class="form-input" id="modalTransferTo"></select>
+    </div>
+    <div class="form-group">
+      <label data-i18n="lbl_qty">Количество (шт)</label>
+      <div class="num-stepper">
+        <button type="button" class="step-btn minus" onclick="stepNum('modalTransferQty', -1)">−</button>
+        <input type="number" class="form-input" id="modalTransferQty" value="1" min="1" step="1">
+        <button type="button" class="step-btn plus" onclick="stepNum('modalTransferQty', 1)">+</button>
+      </div>
+    </div>
+    <button class="btn-primary" id="btnConfirmCardTransfer" onclick="confirmCardTransfer()" data-i18n="btn_do_transfer">Перевести товар</button>
+  </div>
+</div>
 
-  <script>
-    const SUPABASE_URL = 'https://bwfenwuaeglrkzemwcgu.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_0AgZvVpxjthomtpecvbz9Q_8VHRP40D';
+<!-- MODAL: ADD TO CATALOG -->
+<div class="modal" id="catalogModal" onclick="backdropClose(event, 'catalogModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 data-i18n="add_catalog">Добавить в каталог</h3>
+      <button class="modal-close" onclick="closeModal('catalogModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label data-i18n="lbl_model">Модель</label>
+      <input type="text" class="form-input" id="catModel" placeholder="BARS UZ200">
+    </div>
+    <div class="form-group">
+      <label data-i18n="lbl_size">Размер</label>
+      <input type="text" class="form-input" id="catSize" placeholder="225/55 R17">
+    </div>
+    <div class="form-group">
+      <label data-i18n="lbl_price">Цена продажи (сум)</label>
+      <div class="num-stepper">
+        <button type="button" class="step-btn minus" onclick="stepNum('catPrice', -1)">−</button>
+        <input type="number" class="form-input" id="catPrice" placeholder="760000" min="0" step="10000">
+        <button type="button" class="step-btn plus" onclick="stepNum('catPrice', 1)">+</button>
+      </div>
+    </div>
+    <button class="btn-primary" id="btnSaveCatalog" onclick="addCatalogEntry()" data-i18n="btn_save">Сохранить</button>
+  </div>
+</div>
 
-    const USERS = {
-      prodavets: { pass: 'prod1122', role: 'seller' },
-      kassir: { pass: 'kas3344', role: 'cashier' },
-      rukovoditel: { pass: 'ruk7788', role: 'manager' }
-    };
+<div class="toast" id="toast"></div>
 
-    const I18N = {
-      ru: {
-        loginTitle: 'Вход в систему',
-        loginSub: 'Введите ваш логин и пароль сотрудника',
-        loginLbl: 'Логин',
-        passLbl: 'Пароль',
-        enterBtn: 'Войти',
-        badLogin: 'Неверный логин или пароль',
-        logout: 'Выход',
-        role_seller: 'Продавец',
-        role_cashier: 'Кассир',
-        role_manager: 'Руководитель',
-        mgrBanner: '👁 Режим руководителя (только просмотр, без изменений)',
-        viewCashier: 'Окно Кассира',
-        viewSeller: 'Окно Продавца',
-        totalStock: 'Всего на складах',
-        whMain: 'Общий склад',
-        whUzum: 'Uzum склад',
-        whVulkan: 'Вулканизация',
-        soldToday: 'Продано сегодня',
-        soldTotal: 'Продано всего',
-        tabWarehouses: 'Склады',
-        tabKirim: 'Приход',
-        tabCatalog: 'Каталог',
-        tabHistory: 'История',
-        searchPh: 'Поиск по размеру, модели, партии...',
-        lowOnly: 'Мало (≤5)',
-        kirimTitle: 'Приход на Общий склад',
-        selectCatalog: 'Шина из каталога',
-        partiya: 'Партия №',
-        qty: 'Количество',
-        costPrice: 'Таннарх / BRZ (сум)',
-        sellPrice: 'Цена продажи (сум)',
-        kirimSave: 'Добавить на Общий склад',
-        catAddTitle: 'Добавить модель в каталог',
-        brand: 'Бренд',
-        model: 'Модель',
-        size: 'Размер',
-        addBtn: 'Добавить',
-        catListTitle: 'Каталог шин',
-        histTitle: 'История операций',
-        all: 'Все',
-        actIn: 'Приход',
-        actTr: 'Перемещение',
-        actSale: 'Продажа',
-        pcs: 'шт',
-        sum: 'сум',
-        costShort: 'BRZ',
-        sellShort: 'Цена',
-        btnSell: '+ Продать',
-        btnTransfer: '⇄ Перенести',
-        btnEditPrice: '✏️ Цена',
-        emptyWh: 'На этом складе пока нет шин',
-        emptyCat: 'Каталог пуст. Добавьте модель выше.',
-        emptyHist: 'Операций пока нет',
-        readOnlyErr: 'Режим руководителя: изменения запрещены!',
-        savedOk: 'Успешно сохранено',
-        deletedOk: 'Удалено',
-        errGeneric: 'Ошибка соединения с базой',
-        sellModalTitle: 'Продажа шины',
-        transferModalTitle: 'Перемещение товара',
-        editPriceTitle: 'Изменить цену',
-        targetWh: 'Куда перенести',
-        totalAmt: 'Итого к оплате',
-        confirmSell: 'Подтвердить продажу',
-        confirmTransfer: 'Перенести',
-        savePrice: 'Сохранить цену',
-        delCat: 'Удалить',
-        noCatalogAlert: 'Сначала добавьте шину в Каталог!'
-      },
-      uz: {
-        loginTitle: 'Tizimga kirish',
-        loginSub: 'Xodim login va parolini kiriting',
-        loginLbl: 'Login',
-        passLbl: 'Parol',
-        enterBtn: 'Kirish',
-        badLogin: 'Login yoki parol noto‘g‘ri',
-        logout: 'Chiqish',
-        role_seller: 'Sotuvchi (Продавец)',
-        role_cashier: 'Kassir',
-        role_manager: 'Rahbar (Руководитель)',
-        mgrBanner: '👁 Rahbar rejimi (faqat ko‘rish, o‘zgartirish mumkin emas)',
-        viewCashier: 'Kassir oynasi',
-        viewSeller: 'Sotuvchi oynasi',
-        totalStock: 'Jami omborda',
-        whMain: 'Umumiy sklad',
-        whUzum: 'Uzum sklad',
-        whVulkan: 'Vulkanizatsiya',
-        soldToday: 'Bugun sotildi',
-        soldTotal: 'Jami sotildi',
-        tabWarehouses: 'Skladlar',
-        tabKirim: 'Kirim',
-        tabCatalog: 'Katalog',
-        tabHistory: 'Tarix',
-        searchPh: 'Razmer, model, partiya bo‘yicha qidiruv...',
-        lowOnly: 'Kam qolgan (≤5)',
-        kirimTitle: 'Umumiy skladga kirim',
-        selectCatalog: 'Katalogdan shina',
-        partiya: 'Partiya №',
-        qty: 'Soni',
-        costPrice: 'Tannarx / BRZ (so‘m)',
-        sellPrice: 'Sotuv narxi (so‘m)',
-        kirimSave: 'Umumiy skladga qo‘shish',
-        catAddTitle: 'Katalogga model qo‘shish',
-        brand: 'Brend',
-        model: 'Model',
-        size: 'Razmer',
-        addBtn: 'Qo‘shish',
-        catListTitle: 'Shinalar katalogi',
-        histTitle: 'Operatsiyalar tarixi',
-        all: 'Barchasi',
-        actIn: 'Kirim',
-        actTr: 'O‘tkazish',
-        actSale: 'Sotuv',
-        pcs: 'dona',
-        sum: 'so‘m',
-        costShort: 'BRZ',
-        sellShort: 'Narx',
-        btnSell: '+ Sotish',
-        btnTransfer: '⇄ O‘tkazish',
-        btnEditPrice: '✏️ Narx',
-        emptyWh: 'Bu skladda hozircha shina yo‘q',
-        emptyCat: 'Katalog bo‘sh. Yuqoridan model qo‘shing.',
-        emptyHist: 'Hozircha operatsiyalar yo‘q',
-        readOnlyErr: 'Rahbar rejimi: o‘zgartirish taqiqlangan!',
-        savedOk: 'Muvaffaqiyatli saqlandi',
-        deletedOk: 'O‘chirildi',
-        errGeneric: 'Baza bilan aloqada xatolik',
-        sellModalTitle: 'Shinani sotish',
-        transferModalTitle: 'Tovarni o‘tkazish',
-        editPriceTitle: 'Narxni tahrirlash',
-        targetWh: 'Qaysi skladga',
-        totalAmt: 'Jami summa',
-        confirmSell: 'Sotuvni tasdiqlash',
-        confirmTransfer: 'O‘tkazish',
-        savePrice: 'Narxni saqlash',
-        delCat: 'O‘chirish',
-        noCatalogAlert: 'Avval Katalogga shina qo‘shing!'
-      }
-    };
+<script>
+  const SUPABASE_URL = "https://bwfenwuaeglrkzemwcgu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_0AgZvVpxjthomtpecvbz9Q_8VHRP40D";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const state = {
-      lang: localStorage.getItem('bars_lang') || 'ru',
-      role: localStorage.getItem('bars_role') || null,
-      mgrView: localStorage.getItem('bars_mgr_view') || 'cashier',
-      activeTab: 'warehouses',
-      histFilter: 'all',
-      lowOnly: false,
-      search: '',
-      openWh: { main: true, uzum: true, vulkan: true },
-      catalog: [],
-      inventory: [],
-      sales: [],
-      history: [],
-      schemaCols: {},
-      whNamesDb: { main: 'Общий', uzum: 'Uzum', vulkan: 'Вулканизация' },
-      sb: null,
-      channel: null
-    };
+  const ACCOUNTS = {
+    prodavets:   { pass: "prod1122", role: "prodovets" },
+    prodovets:   { pass: "prod1122", role: "prodovets" },
+    kassir:      { pass: "kas3344",  role: "kassir" },
+    rukovoditel: { pass: "ruk7788",  role: "rukovoditel" }
+  };
 
-    const $ = (id) => document.getElementById(id);
-    const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || k;
+  const i18n = {
+    ru: {
+      login_subtitle: "Вход в систему учёта склада",
+      lbl_login: "Логин",
+      lbl_pass: "Пароль",
+      btn_login: "Войти",
+      btn_logout: "Выйти",
+      role_prodovets: "Продавец",
+      role_kassir: "Кассир",
+      role_rukovoditel: "Руководитель",
+      view_ruk_all: "👁 Руководитель (Все)",
+      view_as_prod: "👁 Как Продавец",
+      view_as_kas: "👁 Как Кассир",
+      readonly_banner_all: "👁 Режим Руководителя: полный доступ ко всем разделам (только просмотр, без права изменений)",
+      readonly_banner_prod: "👁 Вы смотрите интерфейс Продавца (режим Руководителя — только просмотр)",
+      readonly_banner_kas: "👁 Вы смотрите интерфейс Кассира (режим Руководителя — только просмотр)",
+      err_readonly: "Руководитель может только просматривать!",
+      err_login: "Неверный логин или пароль!",
+      err_network: "Ошибка связи с базой! Проверьте интернет.",
+      subtitle: "Учёт шинного склада",
+      total_tires: "Всего шин",
+      sold_today: "Сегодня",
+      sold_total: "Всего продано",
+      main_wh: "Общий склад",
+      uzum_wh: "Uzum склад",
+      vulkan_wh: "Вулканизация",
+      pcs: "шт",
+      sum: "сум",
+      positions: "позиций",
+      tab_stock: "Склад",
+      tab_sizes: "Размеры",
+      tab_ops: "Приход / Перевод",
+      tab_sell: "Продажа",
+      tab_history: "История",
+      sell_title: "Продажа шин",
+      lbl_wh: "Склад",
+      lbl_select_sell_tire: "Выберите шину",
+      lbl_total_sum: "Итого сумма",
+      btn_do_sell: "+ Оформить продажу",
+      recent_sales_title: "Продажи",
+      empty_sales: "Продаж пока нет",
+      filter_main: "Общий",
+      filter_vulkan: "Вулканизация",
+      search_ph: "Поиск: размер, модель, партия №...",
+      badge_main: "Общий",
+      badge_uzum: "Uzum",
+      badge_vulkan: "Вулканизация",
+      party_no: "Партия №",
+      stock_left: "Остаток",
+      btn_sold: "+ Продано",
+      btn_transfer: "🚚 Перевод",
+      sizes_title: "Каталог шин и остатки по размерам",
+      add_catalog: "+ Добавить в каталог",
+      col_model: "Модель / Размер",
+      col_total: "Всего",
+      col_price: "Цена",
+      no_stock: "Нет (0)",
+      income_title: "Приход товара (Общий склад)",
+      lbl_model: "Модель (из каталога или новая)",
+      lbl_size: "Размер",
+      lbl_party: "Партия №",
+      lbl_qty: "Количество (шт)",
+      lbl_cost: "Себестоимость BRZ (сум)",
+      lbl_price: "Цена продажи (сум)",
+      btn_add_income: "Добавить приход",
+      transfer_title: "Перевод между складами",
+      lbl_select_tire: "Выберите шину (из Общего склада)",
+      lbl_to_wh: "Куда перевести?",
+      btn_do_transfer: "Перевести товар",
+      history_title: "История операций",
+      sell_modal_title: "Продажа (+)",
+      edit_price_title: "Изменить цену",
+      modal_transfer_title: "Перевод товара",
+      confirm_sell: "+ Продано",
+      btn_save: "Сохранить",
+      empty_cards: "На этом складе шины не найдены",
+      empty_history: "Операций пока нет",
+      err_fill: "Заполните поля корректно!",
+      err_qty: "Недостаточно шин на складе!",
+      msg_sold: "Продажа оформлена (+)",
+      msg_moved: "Товар переведён",
+      msg_income: "Приход добавлен",
+      msg_catalog: "Добавлено в каталог",
+      msg_price_saved: "Цена обновлена",
+      msg_refreshed: "База обновлена",
+      hist_income: "Приход",
+      hist_sale: "Продано (+)",
+      hist_transfer: "Перевод"
+    },
+    uz: {
+      login_subtitle: "Склад ҳисоби тизимига кириш",
+      lbl_login: "Логин",
+      lbl_pass: "Пароль",
+      btn_login: "Кириш",
+      btn_logout: "Чиқиш",
+      role_prodovets: "Продавец",
+      role_kassir: "Кассир",
+      role_rukovoditel: "Руководитель",
+      view_ruk_all: "👁 Руководитель (Барчаси)",
+      view_as_prod: "👁 Продавец ойнаси",
+      view_as_kas: "👁 Кассир ойнаси",
+      readonly_banner_all: "👁 Руководитель режими: барча бўлимларни кўриш мумкин (фақат кўриш, ўзгартириш мумкин эмас)",
+      readonly_banner_prod: "👁 Сиз Продавец ойнасини кўряпсиз (Руководитель — фақат кўриш)",
+      readonly_banner_kas: "👁 Сиз Кассир ойнасини кўряпсиз (Руководитель — фақат кўриш)",
+      err_readonly: "Руководитель фақат кўриши мумкин, ўзгартира олмайди!",
+      err_login: "Логин ёки пароль нотўғри!",
+      err_network: "База билан алоқа хатоси! Интернетни текширинг.",
+      subtitle: "Шина склади ҳисоби",
+      total_tires: "Жами шиналар",
+      sold_today: "Бугун",
+      sold_total: "Жами сотилди",
+      main_wh: "Общий склад",
+      uzum_wh: "Uzum склад",
+      vulkan_wh: "Вулканизация",
+      pcs: "дона",
+      sum: "сўм",
+      positions: "та тур",
+      tab_stock: "Склад",
+      tab_sizes: "Размерлар",
+      tab_ops: "Кирим / Ўтказиш",
+      tab_sell: "Сотиш",
+      tab_history: "Тарих",
+      sell_title: "Шина сотиш",
+      lbl_wh: "Склад",
+      lbl_select_sell_tire: "Шинани танланг",
+      lbl_total_sum: "Жами сумма",
+      btn_do_sell: "+ Сотишни расмийлаштириш",
+      recent_sales_title: "Сотувлар",
+      empty_sales: "Ҳозирча сотувлар йўқ",
+      filter_main: "Общий",
+      filter_vulkan: "Вулканизация",
+      search_ph: "Қидирув: размер, модель, партия №...",
+      badge_main: "Общий",
+      badge_uzum: "Uzum",
+      badge_vulkan: "Вулканизация",
+      party_no: "Партия №",
+      stock_left: "Қолдиқ",
+      btn_sold: "+ Сотилди",
+      btn_transfer: "🚚 Ўтказиш",
+      sizes_title: "Шина каталоги ва размерлар қолдиғи",
+      add_catalog: "+ Каталогга қўшиш",
+      col_model: "Модель / Размер",
+      col_total: "Жами",
+      col_price: "Нархи",
+      no_stock: "Йўқ (0)",
+      income_title: "Товар кирим қилиш (Общий склад)",
+      lbl_model: "Модель (каталогдан ёки янги)",
+      lbl_size: "Размер",
+      lbl_party: "Партия №",
+      lbl_qty: "Сони (дона)",
+      lbl_cost: "Таннарх BRZ (сўм)",
+      lbl_price: "Сотув нархи (сўм)",
+      btn_add_income: "Кирим қўшиш",
+      transfer_title: "Складлараро ўтказиш",
+      lbl_select_tire: "Шинани танланг (Общий складдан)",
+      lbl_to_wh: "Қайси складга?",
+      btn_do_transfer: "Складга ўтказиш",
+      history_title: "Операциялар тарихи",
+      sell_modal_title: "Сотув (+)",
+      edit_price_title: "Нархни ўзгартириш",
+      modal_transfer_title: "Товарни ўтказиш",
+      confirm_sell: "+ Сотилди",
+      btn_save: "Сақлаш",
+      empty_cards: "Бу складда шина топилмади",
+      empty_history: "Ҳозирча операциялар йўқ",
+      err_fill: "Маълумотларни тўғри киритинг!",
+      err_qty: "Складда етарли шина йўқ!",
+      msg_sold: "Сотув расмийлаштирилди (+)",
+      msg_moved: "Товар ўтказилди",
+      msg_income: "Кирим қўшилди",
+      msg_catalog: "Каталогга қўшилди",
+      msg_price_saved: "Нарх янгиланди",
+      msg_refreshed: "Маълумотлар янгиланди",
+      hist_income: "Кирим",
+      hist_sale: "Сотилди (+)",
+      hist_transfer: "Ўтказиш"
+    }
+  };
 
-    function fmtNum(n) {
-      const v = Number(n || 0);
-      return Number.isFinite(v) ? v.toLocaleString('ru-RU') : '0';
+  let inventory = [];
+  let catalog = [];
+  let history = [];
+  let salesList = [];
+  let soldToday = 0;
+  let soldTotal = 0;
+
+  let currentLang = localStorage.getItem("bars_v2_lang") || "ru";
+  let loggedAccount = localStorage.getItem("bars_v4_auth") || null;
+  let viewedRole = localStorage.getItem("bars_v4_view") || "prodovets";
+
+  let activeTab = "stock";
+  let activeCardId = null;
+  let isBusy = false;
+  let reloadTimer = null;
+
+  function normWh(w) {
+    const s = String(w || "").toLowerCase();
+    if (s.includes("uzum")) return "uzum";
+    if (s.includes("vulk") || s.includes("вулк")) return "vulkan";
+    return "main";
+  }
+
+  function normAct(a) {
+    const s = String(a || "").toLowerCase();
+    if (s.includes("sale") || s.includes("sell") || s.includes("сотув") || s.includes("прод")) return "sale";
+    if (s.includes("tr") || s.includes("move") || s.includes("перем") || s.includes("перев")) return "transfer";
+    return "income";
+  }
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function setSyncState(state) {
+    const pill = document.getElementById("syncPill");
+    if (!pill) return;
+    pill.classList.remove("syncing", "offline");
+    if (state === "ok") {
+      pill.textContent = "● Online";
+    } else if (state === "syncing") {
+      pill.classList.add("syncing");
+      pill.textContent = "↻ Sync";
+    } else {
+      pill.classList.add("offline");
+      pill.textContent = "● Offline";
+    }
+  }
+
+  function isReadOnly() {
+    return loggedAccount === "rukovoditel";
+  }
+
+  function getEffectiveView() {
+    if (loggedAccount === "rukovoditel") return viewedRole;
+    return loggedAccount;
+  }
+
+  function submitLogin() {
+    const u = document.getElementById("loginUser").value.trim().toLowerCase();
+    const p = document.getElementById("loginPass").value;
+    const t = i18n[currentLang];
+
+    if (ACCOUNTS[u] && p === ACCOUNTS[u].pass) {
+      loginAs(ACCOUNTS[u].role);
+    } else {
+      showToast(t.err_login);
+    }
+  }
+
+  function loginAs(roleKey) {
+    loggedAccount = roleKey;
+    viewedRole = roleKey;
+    localStorage.setItem("bars_v4_auth", loggedAccount);
+    localStorage.setItem("bars_v4_view", viewedRole);
+    document.getElementById("loginUser").value = "";
+    document.getElementById("loginPass").value = "";
+    document.getElementById("loginOverlay").classList.add("hidden");
+    applyRoleRules();
+    loadAllData();
+  }
+
+  function logoutUser() {
+    loggedAccount = null;
+    localStorage.removeItem("bars_v4_auth");
+    document.getElementById("loginOverlay").classList.remove("hidden");
+  }
+
+  function changeRukovoditelView(targetView) {
+    if (loggedAccount !== "rukovoditel") return;
+    viewedRole = targetView;
+    localStorage.setItem("bars_v4_view", viewedRole);
+    applyRoleRules();
+    renderAll();
+  }
+
+  function getRoleTitle(r) {
+    const t = i18n[currentLang];
+    if (r === "prodovets" || r === "seller") return t.role_prodovets;
+    if (r === "kassir" || r === "cashier") return t.role_kassir;
+    return t.role_rukovoditel;
+  }
+
+  function applyRoleRules() {
+    const t = i18n[currentLang];
+    const singleBadge = document.getElementById("singleRoleBadge");
+    const rukSelect = document.getElementById("rukovoditelViewSelect");
+    const banner = document.getElementById("readonlyBanner");
+    const bannerText = document.getElementById("readonlyBannerText");
+
+    if (!loggedAccount || !["prodovets", "kassir", "rukovoditel"].includes(loggedAccount)) {
+      loggedAccount = null;
+      document.getElementById("loginOverlay").classList.remove("hidden");
+      return;
+    } else {
+      document.getElementById("loginOverlay").classList.add("hidden");
     }
 
-    function esc(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    if (loggedAccount === "rukovoditel") {
+      singleBadge.classList.add("hidden");
+      rukSelect.classList.remove("hidden");
+      rukSelect.value = viewedRole;
+      document.getElementById("optViewRuk").textContent = t.view_ruk_all;
+      document.getElementById("optViewProd").textContent = t.view_as_prod;
+      document.getElementById("optViewKas").textContent = t.view_as_kas;
+
+      banner.classList.remove("hidden");
+      if (viewedRole === "prodovets") bannerText.textContent = t.readonly_banner_prod;
+      else if (viewedRole === "kassir") bannerText.textContent = t.readonly_banner_kas;
+      else bannerText.textContent = t.readonly_banner_all;
+    } else {
+      rukSelect.classList.add("hidden");
+      banner.classList.add("hidden");
+      singleBadge.classList.remove("hidden");
+      singleBadge.textContent = getRoleTitle(loggedAccount);
     }
 
-    function toast(msg, type = 'ok') {
-      const el = document.createElement('div');
-      el.className = 'toast ' + type;
-      el.textContent = msg;
-      $('toastWrap').appendChild(el);
-      setTimeout(() => el.remove(), 3200);
-    }
-
-    function effectiveRole() {
-      return state.role === 'manager' ? state.mgrView : state.role;
-    }
-
-    function isReadOnly() {
-      return state.role === 'manager';
-    }
-
-    function canSeeCost() {
-      return effectiveRole() === 'seller';
-    }
-
-    function normWh(w) {
-      const s = String(w || '').toLowerCase();
-      if (s.includes('uzum')) return 'uzum';
-      if (s.includes('vulk') || s.includes('вулк')) return 'vulkan';
-      return 'main';
-    }
-
-    function whLabel(key) {
-      if (key === 'uzum') return t('whUzum');
-      if (key === 'vulkan') return t('whVulkan');
-      return t('whMain');
-    }
-
-    function normAct(a) {
-      const s = String(a || '').toLowerCase();
-      if (s.includes('sale') || s.includes('sell') || s.includes('сотув') || s.includes('прод')) return 'sale';
-      if (s.includes('tr') || s.includes('move') || s.includes('перем') || s.includes('o‘t') || s.includes('от')) return 'transfer';
-      return 'in';
-    }
-
-    window.stepVal = function(id, delta, min = 0) {
-      const el = $(id);
-      const cur = parseInt(el.value || '0', 10) || 0;
-      el.value = Math.max(min, cur + delta);
-      el.dispatchEvent(new Event('input'));
-    };
-
-    function applyTranslations() {
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        el.textContent = t(el.dataset.i18n);
-      });
-      $('searchBox').placeholder = t('searchPh');
-      $('loginLangBtn').textContent = state.lang.toUpperCase();
-      $('appLangBtn').textContent = state.lang.toUpperCase();
-    }
-
-    function toggleLang() {
-      state.lang = state.lang === 'ru' ? 'uz' : 'ru';
-      localStorage.setItem('bars_lang', state.lang);
-      applyTranslations();
-      if (state.role) renderAll();
-    }
-
-    async function discoverSchema() {
-      try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/', {
-          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-        });
-        if (!res.ok) return;
-        const spec = await res.json();
-        const defs = spec.definitions || (spec.components && spec.components.schemas) || {};
-        ['bars_catalog', 'bars_inventory', 'bars_sales', 'bars_history'].forEach(tbl => {
-          if (defs[tbl] && defs[tbl].properties) {
-            state.schemaCols[tbl] = Object.keys(defs[tbl].properties);
-          }
-        });
-      } catch (e) {}
-    }
-
-    function filterPayload(table, obj) {
-      const cols = state.schemaCols[table];
-      if (!cols || !cols.length) return obj;
-      const out = {};
-      Object.keys(obj).forEach(k => {
-        if (cols.includes(k)) out[k] = obj[k];
-      });
-      return out;
-    }
-
-    function detectWhDbNames() {
-      state.inventory.forEach(r => {
-        if (!r.warehouse) return;
-        const k = normWh(r.warehouse);
-        state.whNamesDb[k] = r.warehouse;
-      });
-    }
-
-    async function loadAllData() {
-      if (!state.sb) return;
-      try {
-        const [cRes, iRes, sRes, hRes] = await Promise.all([
-          state.sb.from('bars_catalog').select('*').order('id', { ascending: false }),
-          state.sb.from('bars_inventory').select('*').order('id', { ascending: false }),
-          state.sb.from('bars_sales').select('*').order('id', { ascending: false }),
-          state.sb.from('bars_history').select('*').order('id', { ascending: false }).limit(200)
-        ]);
-        if (cRes.error) throw cRes.error;
-        if (iRes.error) throw iRes.error;
-        if (sRes.error) throw sRes.error;
-        if (hRes.error) throw hRes.error;
-        state.catalog = cRes.data || [];
-        state.inventory = (iRes.data || []).filter(r => Number(r.qty || 0) > 0);
-        state.sales = sRes.data || [];
-        state.history = hRes.data || [];
-        detectWhDbNames();
-        $('syncDot').classList.remove('off');
-        renderAll();
-      } catch (err) {
-        console.error(err);
-        $('syncDot').classList.add('off');
-        toast(t('errGeneric') + ': ' + (err.message || ''), 'err');
-      }
-    }
-
-    function setupRealtime() {
-      if (!state.sb || state.channel) return;
-      state.channel = state.sb.channel('bars-sklad-rt')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'bars_catalog' }, () => loadAllData())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'bars_inventory' }, () => loadAllData())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'bars_sales' }, () => loadAllData())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'bars_history' }, () => loadAllData())
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') $('syncDot').classList.remove('off');
-        });
-    }
-
-    function renderRoleUI() {
-      $('roleBadge').textContent = t('role_' + state.role);
-      if (state.role === 'manager') {
-        $('managerBar').classList.remove('hidden');
-        $('mgrViewCashier').classList.toggle('active', state.mgrView === 'cashier');
-        $('mgrViewSeller').classList.toggle('active', state.mgrView === 'seller');
-      } else {
-        $('managerBar').classList.add('hidden');
-      }
-
-      const eff = effectiveRole();
-      const tabs = [
-        { id: 'warehouses', label: '📦 ' + t('tabWarehouses') }
-      ];
-      if (eff === 'seller') {
-        tabs.push({ id: 'kirim', label: '➕ ' + t('tabKirim') });
-        tabs.push({ id: 'catalog', label: '📚 ' + t('tabCatalog') });
-      }
-      tabs.push({ id: 'history', label: '🧾 ' + t('tabHistory') });
-
-      if (!tabs.some(x => x.id === state.activeTab)) {
-        state.activeTab = 'warehouses';
-      }
-
-      $('navTabs').innerHTML = tabs.map(tb =>
-        `<button class="nav-tab ${state.activeTab === tb.id ? 'active' : ''}" data-tab="${tb.id}" type="button">${esc(tb.label)}</button>`
-      ).join('');
-
-      $('navTabs').querySelectorAll('.nav-tab').forEach(btn => {
-        btn.onclick = () => {
-          state.activeTab = btn.dataset.tab;
-          renderAll();
-        };
-      });
-
-      $('tabWarehouses').classList.toggle('hidden', state.activeTab !== 'warehouses');
-      $('tabKirim').classList.toggle('hidden', state.activeTab !== 'kirim');
-      $('tabCatalog').classList.toggle('hidden', state.activeTab !== 'catalog');
-      $('tabHistory').classList.toggle('hidden', state.activeTab !== 'history');
-    }
-
-    function renderStats() {
-      const counts = { main: 0, uzum: 0, vulkan: 0 };
-      state.inventory.forEach(r => {
-        counts[normWh(r.warehouse)] += Number(r.qty || 0);
-      });
-      const totalStock = counts.main + counts.uzum + counts.vulkan;
-
-      const todayStr = new Date().toISOString().slice(0, 10);
-      let soldToday = 0;
-      let soldTotal = 0;
-      state.sales.forEach(s => {
-        const q = Number(s.qty || 0);
-        soldTotal += q;
-        const dt = String(s.created_at || s.sold_at || '');
-        if (dt.slice(0, 10) === todayStr) soldToday += q;
-      });
-
-      const cards = [
-        { label: t('totalStock'), val: fmtNum(totalStock), sub: t('pcs'), cls: '' },
-        { label: t('whMain'), val: fmtNum(counts.main), sub: t('pcs'), cls: '' },
-        { label: t('whUzum'), val: fmtNum(counts.uzum), sub: t('pcs'), cls: '' },
-        { label: t('whVulkan'), val: fmtNum(counts.vulkan), sub: t('pcs'), cls: '' },
-        { label: t('soldToday'), val: fmtNum(soldToday), sub: t('pcs'), cls: 'green-card' },
-        { label: t('soldTotal'), val: fmtNum(soldTotal), sub: t('pcs'), cls: 'red-card' }
-      ];
-
-      $('statsGrid').innerHTML = cards.map(c => `
-        <div class="stat-card ${c.cls}">
-          <div class="stat-label">${esc(c.label)}</div>
-          <div class="stat-val">${esc(c.val)}</div>
-          <div class="stat-sub">${esc(c.sub)}</div>
-        </div>
-      `).join('');
-    }
-
-    function renderWarehouses() {
-      const eff = effectiveRole();
-      const showCost = canSeeCost();
-      const q = state.search.trim().toLowerCase();
-
-      const groups = { main: [], uzum: [], vulkan: [] };
-      state.inventory.forEach(r => {
-        if (state.lowOnly && Number(r.qty || 0) > 5) return;
-        if (q) {
-          const hay = `${r.size} ${r.brand} ${r.model} ${r.partiya}`.toLowerCase();
-          if (!hay.includes(q)) return;
-        }
-        groups[normWh(r.warehouse)].push(r);
-      });
-
-      const order = ['main', 'uzum', 'vulkan'];
-      $('warehousesContainer').innerHTML = order.map(whKey => {
-        const items = groups[whKey];
-        const sumQty = items.reduce((acc, r) => acc + Number(r.qty || 0), 0);
-        const isOpen = !!state.openWh[whKey];
-
-        const cardsHtml = items.length ? `<div class="tire-grid">` + items.map(r => {
-          const isLow = Number(r.qty || 0) <= 5;
-          let btns = '';
-          if (eff === 'cashier') {
-            btns += `<button class="btn btn-green btn-sm" onclick="openSellModal(${r.id})">${esc(t('btnSell'))}</button>`;
-            if (whKey === 'main') {
-              btns += `<button class="btn btn-primary btn-sm" onclick="openTransferModal(${r.id})">${esc(t('btnTransfer'))}</button>`;
-            }
-          } else if (eff === 'seller') {
-            btns += `<button class="btn btn-amber btn-sm" onclick="openEditPriceModal(${r.id})">${esc(t('btnEditPrice'))}</button>`;
-          }
-
-          return `
-            <div class="tire-card ${isLow ? 'low-stock' : ''}">
-              <div class="tire-top">
-                <div>
-                  <div class="tire-size">${esc(r.size)}</div>
-                  <div class="tire-model">${esc(r.brand)} ${esc(r.model)}</div>
-                </div>
-                <div class="qty-badge ${isLow ? 'low' : ''}">${fmtNum(r.qty)} ${esc(t('pcs'))}</div>
-              </div>
-              <div class="tire-meta">
-                <span class="meta-tag">${esc(t('partiya'))}: <b>${esc(r.partiya || '—')}</b></span>
-              </div>
-              <div class="price-row">
-                ${showCost ? `<span>${esc(t('costShort'))}: <b>${fmtNum(r.cost_price)}</b> ${esc(t('sum'))}</span>` : ''}
-                <span>${esc(t('sellShort'))}: <b>${fmtNum(r.sell_price)}</b> ${esc(t('sum'))}</span>
-              </div>
-              ${btns ? `<div class="tire-actions">${btns}</div>` : ''}
-            </div>
-          `;
-        }).join('') + `</div>` : `<div class="empty">${esc(t('emptyWh'))}</div>`;
-
-        return `
-          <div class="wh-box ${isOpen ? 'open' : ''}">
-            <div class="wh-head" onclick="toggleWh('${whKey}')">
-              <div class="wh-title">
-                <span>${whKey === 'main' ? '🏭' : (whKey === 'uzum' ? '🟣' : '🔧')}</span>
-                <span>${esc(whLabel(whKey))}</span>
-                <span class="wh-count">${fmtNum(sumQty)} ${esc(t('pcs'))}</span>
-              </div>
-              <span class="wh-arrow">▼</span>
-            </div>
-            <div class="wh-body">${cardsHtml}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.toggleWh = function(whKey) {
-      state.openWh[whKey] = !state.openWh[whKey];
-      renderWarehouses();
-    };
-
-    function renderCatalogAndKirim() {
-      const sel = $('kirimCatalogSel');
-      if (state.catalog.length) {
-        sel.innerHTML = state.catalog.map(c =>
-          `<option value="${c.id}">${esc(c.size)} — ${esc(c.brand)} ${esc(c.model)}</option>`
-        ).join('');
-      } else {
-        sel.innerHTML = `<option value="">${esc(t('noCatalogAlert'))}</option>`;
-      }
-
-      if (!state.catalog.length) {
-        $('catalogList').innerHTML = `<div class="empty">${esc(t('emptyCat'))}</div>`;
-        return;
-      }
-      $('catalogList').innerHTML = state.catalog.map(c => `
-        <div class="tire-card">
-          <div class="tire-top">
-            <div>
-              <div class="tire-size">${esc(c.size)}</div>
-              <div class="tire-model">${esc(c.brand)} ${esc(c.model)}</div>
-            </div>
-            <button class="btn btn-red btn-sm" onclick="deleteCatalog(${c.id})">${esc(t('delCat'))}</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderHistory() {
-      const showCost = canSeeCost();
-      const flt = state.histFilter;
-      const list = state.history.filter(h => flt === 'all' || normAct(h.action_type) === flt);
-
-      document.querySelectorAll('.hist-flt').forEach(b => {
-        b.classList.toggle('active', b.dataset.flt === flt);
-      });
-
-      if (!list.length) {
-        $('historyList').innerHTML = `<div class="empty">${esc(t('emptyHist'))}</div>`;
-        return;
-      }
-
-      $('historyList').innerHTML = list.map(h => {
-        const act = normAct(h.action_type);
-        const ico = act === 'in' ? '↓' : (act === 'sale' ? '↑' : '⇄');
-        const sign = act === 'in' ? '+' : (act === 'sale' ? '−' : '');
-        const actText = act === 'in' ? t('actIn') : (act === 'sale' ? t('actSale') : t('actTr'));
-        const route = act === 'transfer'
-          ? `${whLabel(normWh(h.warehouse_from))} → ${whLabel(normWh(h.warehouse_to))}`
-          : whLabel(normWh(h.warehouse_to || h.warehouse_from));
-        const dt = h.created_at ? new Date(h.created_at).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'uz-UZ', {
-          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-        }) : '';
-        const priceInfo = act === 'sale'
-          ? `${fmtNum(h.sell_price)} ${t('sum')}`
-          : (showCost && h.cost_price ? `${t('costShort')}: ${fmtNum(h.cost_price)}` : '');
-
-        return `
-          <div class="hist-item ${act}">
-            <div class="hist-left">
-              <div class="hist-ico">${ico}</div>
-              <div>
-                <div class="hist-title">${esc(h.size)} · ${esc(h.brand)} ${esc(h.model)}</div>
-                <div class="hist-sub">${esc(actText)} · ${esc(route)} · ${esc(t('partiya'))}: ${esc(h.partiya || '—')} ${dt ? '· ' + esc(dt) : ''}</div>
-              </div>
-            </div>
-            <div class="hist-right">
-              <div class="hist-qty">${sign}${fmtNum(h.qty)} ${esc(t('pcs'))}</div>
-              ${priceInfo ? `<div class="hist-sub">${esc(priceInfo)}</div>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderAll() {
-      applyTranslations();
-      renderRoleUI();
-      renderStats();
-      renderWarehouses();
-      renderCatalogAndKirim();
-      renderHistory();
-    }
-
-    function openModal(title, html) {
-      $('modalTitle').textContent = title;
-      $('modalBody').innerHTML = html;
-      $('modalBg').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      $('modalBg').classList.add('hidden');
-      $('modalBody').innerHTML = '';
-    }
-
-    $('modalClose').onclick = closeModal;
-    $('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };
-
-    window.openSellModal = function(invId) {
-      if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-      const r = state.inventory.find(x => x.id === invId);
-      if (!r) return;
-
-      openModal(t('sellModalTitle'), `
-        <div style="margin-bottom:12px;font-size:14px;">
-          <b>${esc(r.size)}</b> · ${esc(r.brand)} ${esc(r.model)}<br>
-          <span style="color:var(--muted);font-size:12px;">${esc(whLabel(normWh(r.warehouse)))} · ${esc(t('partiya'))}: ${esc(r.partiya || '—')}</span>
-        </div>
-        <form id="sellModalForm">
-          <div class="field">
-            <label>${esc(t('qty'))} (max: ${r.qty})</label>
-            <div class="stepper">
-              <button class="step-btn" type="button" onclick="stepVal('sellQtyInp', -1, 1)">−</button>
-              <input id="sellQtyInp" class="input" type="number" min="1" max="${r.qty}" value="1" required />
-              <button class="step-btn" type="button" onclick="stepVal('sellQtyInp', 1, 1)">+</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>${esc(t('sellPrice'))}</label>
-            <input id="sellPriceInp" class="input" type="number" min="0" step="any" value="${Number(r.sell_price || 0)}" required />
-          </div>
-          <div style="background:#0a1020;border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;color:var(--muted);">${esc(t('totalAmt'))}:</span>
-            <strong id="sellTotalLbl" style="font-size:17px;color:#34d399;">0</strong>
-          </div>
-          <button class="btn btn-green btn-block" type="submit">${esc(t('confirmSell'))}</button>
-        </form>
-      `);
-
-      const updTotal = () => {
-        let q = parseInt($('sellQtyInp').value || '1', 10);
-        if (q > r.qty) { q = r.qty; $('sellQtyInp').value = q; }
-        if (q < 1) { q = 1; $('sellQtyInp').value = 1; }
-        const p = parseFloat($('sellPriceInp').value || '0') || 0;
-        $('sellTotalLbl').textContent = fmtNum(q * p) + ' ' + t('sum');
-      };
-      $('sellQtyInp').oninput = updTotal;
-      $('sellPriceInp').oninput = updTotal;
-      updTotal();
-
-      $('sellModalForm').onsubmit = async (e) => {
-        e.preventDefault();
-        if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-        const q = Math.min(r.qty, Math.max(1, parseInt($('sellQtyInp').value || '1', 10)));
-        const price = parseFloat($('sellPriceInp').value || '0') || 0;
-        const total = q * price;
-        const rem = Number(r.qty) - q;
-
-        try {
-          if (rem > 0) {
-            const { error } = await state.sb.from('bars_inventory').update({ qty: rem }).eq('id', r.id);
-            if (error) throw error;
-          } else {
-            const { error } = await state.sb.from('bars_inventory').delete().eq('id', r.id);
-            if (error) throw error;
-          }
-
-          const saleRow = filterPayload('bars_sales', {
-            warehouse: r.warehouse,
-            brand: r.brand,
-            model: r.model,
-            size: r.size,
-            partiya: r.partiya,
-            qty: q,
-            cost_price: Number(r.cost_price || 0),
-            sell_price: price,
-            total_sum: total
-          });
-          const { error: sErr } = await state.sb.from('bars_sales').insert([saleRow]);
-          if (sErr) throw sErr;
-
-          const histRow = filterPayload('bars_history', {
-            action_type: 'sale',
-            warehouse_from: r.warehouse,
-            warehouse_to: r.warehouse,
-            brand: r.brand,
-            model: r.model,
-            size: r.size,
-            partiya: r.partiya,
-            qty: q,
-            cost_price: Number(r.cost_price || 0),
-            sell_price: price
-          });
-          await state.sb.from('bars_history').insert([histRow]);
-
-          closeModal();
-          toast(t('savedOk'));
-          await loadAllData();
-        } catch (err) {
-          toast(t('errGeneric') + ': ' + (err.message || ''), 'err');
-        }
-      };
-    };
-
-    window.openTransferModal = function(invId) {
-      if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-      const r = state.inventory.find(x => x.id === invId);
-      if (!r) return;
-
-      openModal(t('transferModalTitle'), `
-        <div style="margin-bottom:12px;font-size:14px;">
-          <b>${esc(r.size)}</b> · ${esc(r.brand)} ${esc(r.model)}<br>
-          <span style="color:var(--muted);font-size:12px;">${esc(whLabel(normWh(r.warehouse)))} · ${esc(t('partiya'))}: ${esc(r.partiya || '—')}</span>
-        </div>
-        <form id="trModalForm">
-          <div class="field">
-            <label>${esc(t('targetWh'))}</label>
-            <select id="trTargetSel" class="select">
-              <option value="uzum">${esc(t('whUzum'))}</option>
-              <option value="vulkan">${esc(t('whVulkan'))}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>${esc(t('qty'))} (max: ${r.qty})</label>
-            <div class="stepper">
-              <button class="step-btn" type="button" onclick="stepVal('trQtyInp', -1, 1)">−</button>
-              <input id="trQtyInp" class="input" type="number" min="1" max="${r.qty}" value="1" required />
-              <button class="step-btn" type="button" onclick="stepVal('trQtyInp', 1, 1)">+</button>
-            </div>
-          </div>
-          <button class="btn btn-primary btn-block" type="submit">${esc(t('confirmTransfer'))}</button>
-        </form>
-      `);
-
-      $('trModalForm').onsubmit = async (e) => {
-        e.preventDefault();
-        if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-        const targetKey = $('trTargetSel').value;
-        const targetWh = state.whNamesDb[targetKey];
-        const q = Math.min(r.qty, Math.max(1, parseInt($('trQtyInp').value || '1', 10)));
-        const rem = Number(r.qty) - q;
-
-        try {
-          if (rem > 0) {
-            const { error } = await state.sb.from('bars_inventory').update({ qty: rem }).eq('id', r.id);
-            if (error) throw error;
-          } else {
-            const { error } = await state.sb.from('bars_inventory').delete().eq('id', r.id);
-            if (error) throw error;
-          }
-
-          const existing = state.inventory.find(x =>
-            normWh(x.warehouse) === targetKey &&
-            x.brand === r.brand &&
-            x.model === r.model &&
-            x.size === r.size &&
-            String(x.partiya || '') === String(r.partiya || '')
-          );
-
-          if (existing) {
-            const { error } = await state.sb.from('bars_inventory')
-              .update({ qty: Number(existing.qty) + q })
-              .eq('id', existing.id);
-            if (error) throw error;
-          } else {
-            const newRow = filterPayload('bars_inventory', {
-              warehouse: targetWh,
-              brand: r.brand,
-              model: r.model,
-              size: r.size,
-              partiya: r.partiya,
-              qty: q,
-              cost_price: Number(r.cost_price || 0),
-              sell_price: Number(r.sell_price || 0)
-            });
-            const { error } = await state.sb.from('bars_inventory').insert([newRow]);
-            if (error) throw error;
-          }
-
-          const histRow = filterPayload('bars_history', {
-            action_type: 'transfer',
-            warehouse_from: r.warehouse,
-            warehouse_to: targetWh,
-            brand: r.brand,
-            model: r.model,
-            size: r.size,
-            partiya: r.partiya,
-            qty: q,
-            cost_price: Number(r.cost_price || 0),
-            sell_price: Number(r.sell_price || 0)
-          });
-          await state.sb.from('bars_history').insert([histRow]);
-
-          closeModal();
-          toast(t('savedOk'));
-          await loadAllData();
-        } catch (err) {
-          toast(t('errGeneric') + ': ' + (err.message || ''), 'err');
-        }
-      };
-    };
-
-    window.openEditPriceModal = function(invId) {
-      if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-      const r = state.inventory.find(x => x.id === invId);
-      if (!r) return;
-
-      openModal(t('editPriceTitle'), `
-        <div style="margin-bottom:12px;font-size:14px;">
-          <b>${esc(r.size)}</b> · ${esc(r.brand)} ${esc(r.model)}<br>
-          <span style="color:var(--muted);font-size:12px;">${esc(t('partiya'))}: ${esc(r.partiya || '—')}</span>
-        </div>
-        <form id="editPriceForm">
-          <div class="field">
-            <label>${esc(t('costPrice'))}</label>
-            <input id="epCostInp" class="input" type="number" min="0" step="any" value="${Number(r.cost_price || 0)}" required />
-          </div>
-          <div class="field">
-            <label>${esc(t('sellPrice'))}</label>
-            <input id="epSellInp" class="input" type="number" min="0" step="any" value="${Number(r.sell_price || 0)}" required />
-          </div>
-          <button class="btn btn-amber btn-block" type="submit">${esc(t('savePrice'))}</button>
-        </form>
-      `);
-
-      $('editPriceForm').onsubmit = async (e) => {
-        e.preventDefault();
-        if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-        const c = parseFloat($('epCostInp').value || '0') || 0;
-        const s = parseFloat($('epSellInp').value || '0') || 0;
-        try {
-          const { error } = await state.sb.from('bars_inventory')
-            .update({ cost_price: c, sell_price: s })
-            .eq('id', r.id);
-          if (error) throw error;
-          closeModal();
-          toast(t('savedOk'));
-          await loadAllData();
-        } catch (err) {
-          toast(t('errGeneric') + ': ' + (err.message || ''), 'err');
-        }
-      };
-    };
-
-    window.deleteCatalog = async function(catId) {
-      if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-      try {
-        const { error } = await state.sb.from('bars_catalog').delete().eq('id', catId);
-        if (error) throw error;
-        toast(t('deletedOk'));
-        await loadAllData();
-      } catch (err) {
-        toast(t('errGeneric') + ': ' + (err.message || ''), 'err');
-      }
-    };
-
-    $('kirimForm').onsubmit = async (e) => {
-      e.preventDefault();
-      if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-      const catId = parseInt($('kirimCatalogSel').value, 10);
-      const cat = state.catalog.find(c => c.id === catId);
-      if (!cat) return toast(t('noCatalogAlert'), 'err');
-
-      const partiya = $('kirimPartiya').value.trim();
-      const qty = Math.max(1, parseInt($('kirimQty').value || '1', 10));
-      const cost = parseFloat($('kirimCost').value || '0') || 0;
-      const sell = parseFloat($('kirimSell').value || '0') || 0;
-      const whName = state.whNamesDb.main;
-
-      try {
-        const existing = state.inventory.find(x =>
-          normWh(x.warehouse) === 'main' &&
-          x.brand === cat.brand &&
-          x.model === cat.model &&
-          x.size === cat.size &&
-          String(x.partiya || '') === partiya
-        );
-
-        if (existing) {
-          const { error } = await state.sb.from('bars_inventory')
-            .update({ qty: Number(existing.qty) + qty, cost_price: cost, sell_price: sell })
-            .eq('id', existing.id);
-          if (error) throw error;
-        } else {
-          const invRow = filterPayload('bars_inventory', {
-            warehouse: whName,
-            brand: cat.brand,
-            model: cat.model,
-            size: cat.size,
-            partiya: partiya,
-            qty: qty,
-            cost_price: cost,
-            sell_price: sell
-          });
-          const { error } = await state.sb.from('bars_inventory').insert([invRow]);
-          if (error) throw error;
-        }
-
-        const histRow = filterPayload('bars_history', {
-          action_type: 'in',
-          warehouse_from: whName,
-          warehouse_to: whName,
-          brand: cat.brand,
-          model: cat.model,
-          size: cat.size,
-          partiya: partiya,
-          qty: qty,
-          cost_price: cost,
-          sell_price: sell
-        });
-        await state.sb.from('bars_history').insert([histRow]);
-
-        toast(t('savedOk'));
-        $('kirimPartiya').value = '';
-        state.activeTab = 'warehouses';
-        await loadAllData();
-      } catch (err) {
-        toast(t('errGeneric') + ': ' + (err.message || ''), 'err');
-      }
-    };
-
-    $('catForm').onsubmit = async (e) => {
-      e.preventDefault();
-      if (isReadOnly()) return toast(t('readOnlyErr'), 'err');
-      const brand = $('catBrand').value.trim();
-      const model = $('catModel').value.trim();
-      const size = $('catSize').value.trim();
-      try {
-        const row = filterPayload('bars_catalog', { brand, model, size });
-        const { error } = await state.sb.from('bars_catalog').insert([row]);
-        if (error) throw error;
-        $('catModel').value = '';
-        $('catSize').value = '';
-        toast(t('savedOk'));
-        await loadAllData();
-      } catch (err) {
-        toast(t('errGeneric') + ': ' + (err.message || ''), 'err');
-      }
-    };
-
-    $('loginForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const u = $('loginUser').value.trim().toLowerCase();
-      const p = $('loginPass').value.trim();
-      const found = USERS[u];
-      if (!found || found.pass !== p) {
-        $('loginErr').textContent = t('badLogin');
-        $('loginErr').classList.remove('hidden');
-        return;
-      }
-      $('loginErr').classList.add('hidden');
-      state.role = found.role;
-      localStorage.setItem('bars_role', state.role);
-      await enterApp();
-    };
-
-    $('logoutBtn').onclick = () => {
-      state.role = null;
-      localStorage.removeItem('bars_role');
-      $('appScreen').classList.add('hidden');
-      $('loginScreen').classList.remove('hidden');
-      $('loginPass').value = '';
-    };
-
-    $('loginLangBtn').onclick = toggleLang;
-    $('appLangBtn').onclick = toggleLang;
-    $('refreshBtn').onclick = () => loadAllData();
-
-    $('mgrViewCashier').onclick = () => {
-      state.mgrView = 'cashier';
-      localStorage.setItem('bars_mgr_view', 'cashier');
-      renderAll();
-    };
-    $('mgrViewSeller').onclick = () => {
-      state.mgrView = 'seller';
-      localStorage.setItem('bars_mgr_view', 'seller');
-      renderAll();
-    };
-
-    $('searchBox').oninput = (e) => {
-      state.search = e.target.value;
-      renderWarehouses();
-    };
-    $('lowStockFilterBtn').onclick = () => {
-      state.lowOnly = !state.lowOnly;
-      $('lowStockFilterBtn').classList.toggle('btn-amber', state.lowOnly);
-      renderWarehouses();
-    };
-
-    document.querySelectorAll('.hist-flt').forEach(btn => {
-      btn.onclick = () => {
-        state.histFilter = btn.dataset.flt;
-        renderHistory();
-      };
+    const view = getEffectiveView();
+    const showProdavetsFeatures = (view === "prodovets" || view === "rukovoditel");
+
+    document.querySelectorAll(".prodovets-only").forEach(el => {
+      el.classList.toggle("hidden", !showProdavetsFeatures);
     });
 
-    async function enterApp() {
-      $('loginScreen').classList.add('hidden');
-      $('appScreen').classList.remove('hidden');
-      if (!state.sb && window.supabase) {
-        state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-      renderAll();
-      await discoverSchema();
-      await loadAllData();
-      setupRealtime();
+    const opsGrid = document.getElementById("opsFormsGrid");
+    if (opsGrid) {
+      opsGrid.classList.toggle("single-col", !showProdavetsFeatures);
     }
 
-    (function boot() {
-      applyTranslations();
-      if (state.role && ['seller', 'cashier', 'manager'].includes(state.role)) {
-        enterApp();
+    const readOnly = isReadOnly();
+    document.querySelectorAll(".write-input").forEach(inp => {
+      inp.disabled = readOnly;
+    });
+    document.querySelectorAll(".write-action").forEach(btn => {
+      btn.classList.toggle("btn-disabled-view", readOnly);
+    });
+  }
+
+  function stepNum(id, dir) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const step = parseFloat(inp.getAttribute("step")) || 1;
+    const min = inp.hasAttribute("min") ? parseFloat(inp.getAttribute("min")) : -Infinity;
+    const max = inp.hasAttribute("max") && inp.getAttribute("max") !== "" ? parseFloat(inp.getAttribute("max")) : Infinity;
+    let cur = parseFloat(inp.value);
+    if (isNaN(cur)) {
+      cur = dir > 0 ? (min > 0 ? min - step : 0) : (min > 0 ? min : 0);
+    }
+    let next = cur + dir * step;
+    if (next < min) next = min;
+    if (next > max) next = max;
+    inp.value = next;
+  }
+
+  function formatSum(val) {
+    const num = Math.round(Number(val) || 0);
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " " + i18n[currentLang].sum;
+  }
+
+  function formatTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mi = String(d.getMinutes()).padStart(2, "0");
+    return `${dd}.${mm} ${hh}:${mi}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  function changeLang(lang) {
+    currentLang = lang;
+    localStorage.setItem("bars_v2_lang", lang);
+    document.getElementById("btnUz").classList.toggle("active", lang === "uz");
+    document.getElementById("btnRu").classList.toggle("active", lang === "ru");
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (i18n[lang][k]) el.textContent = i18n[lang][k];
+    });
+    document.getElementById("searchInput").placeholder = i18n[lang].search_ph;
+    applyRoleRules();
+    renderAll();
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    ["stock", "sizes", "ops", "sell", "history"].forEach(id => {
+      document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+    });
+    if (tab === "ops") populateTabTransfer();
+    if (tab === "sell") { populateSellTab(); renderSellTabSales(); }
+    if (tab === "sizes") renderSizes();
+    if (tab === "history") renderHistory();
+  }
+
+  function toggleWarehouse(wh) {
+    document.getElementById("sec-" + wh).classList.toggle("open");
+  }
+
+  // ================= SUPABASE DATA LOAD & REALTIME =================
+  async function loadAllData(showMsg = false) {
+    if (!loggedAccount) return;
+    setSyncState("syncing");
+    try {
+      const [catRes, invRes, salesRes, histRes] = await Promise.all([
+        sb.from("bars_catalog").select("*").order("id", { ascending: true }),
+        sb.from("bars_inventory").select("*").order("id", { ascending: true }),
+        sb.from("bars_sales").select("*").order("created_at", { ascending: false }).limit(500),
+        sb.from("bars_history").select("*").order("created_at", { ascending: false }).limit(200)
+      ]);
+
+      if (catRes.error) throw catRes.error;
+      if (invRes.error) throw invRes.error;
+      if (salesRes.error) throw salesRes.error;
+      if (histRes.error) throw histRes.error;
+
+      catalog = catRes.data || [];
+      inventory = invRes.data || [];
+      salesList = salesRes.data || [];
+      history = histRes.data || [];
+
+      const todayStr = new Date().toDateString();
+      soldToday = salesList
+        .filter(s => new Date(s.created_at).toDateString() === todayStr)
+        .reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+      soldTotal = salesList
+        .reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+
+      setSyncState("ok");
+      renderAll();
+      if (showMsg) showToast(i18n[currentLang].msg_refreshed);
+    } catch (err) {
+      console.error("Supabase load error:", err);
+      setSyncState("offline");
+      showToast(i18n[currentLang].err_network);
+    }
+  }
+
+  function scheduleReload() {
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(() => loadAllData(false), 250);
+  }
+
+  function manualRefresh() {
+    loadAllData(true);
+  }
+
+  function initRealtime() {
+    sb.channel("bars-sklad-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "bars_catalog" }, scheduleReload)
+      .on("postgres_changes", { event: "*", schema: "public", table: "bars_inventory" }, scheduleReload)
+      .on("postgres_changes", { event: "*", schema: "public", table: "bars_sales" }, scheduleReload)
+      .on("postgres_changes", { event: "*", schema: "public", table: "bars_history" }, scheduleReload)
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") setSyncState("ok");
+      });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && loggedAccount) {
+        loadAllData(false);
       }
-    })();
-  </script>
+    });
+  }
+
+  // ================= RENDERING =================
+  function renderStats() {
+    let main = 0, uzum = 0, vulkan = 0;
+    inventory.forEach(i => {
+      if (i.qty <= 0) return;
+      const wh = normWh(i.warehouse);
+      if (wh === "main") main += i.qty;
+      if (wh === "uzum") uzum += i.qty;
+      if (wh === "vulkan") vulkan += i.qty;
+    });
+    document.getElementById("statTotal").textContent = main + uzum + vulkan;
+    document.getElementById("statMain").textContent = main;
+    document.getElementById("statUzum").textContent = uzum;
+    document.getElementById("statVulkan").textContent = vulkan;
+    document.getElementById("statSoldToday").textContent = soldToday;
+    document.getElementById("statSoldTotal").textContent = soldTotal;
+  }
+
+  function getWhName(wh) {
+    const t = i18n[currentLang];
+    const key = normWh(wh);
+    if (!wh) return "";
+    if (key === "main") return t.badge_main;
+    if (key === "uzum") return t.badge_uzum;
+    if (key === "vulkan") return t.badge_vulkan;
+    return wh;
+  }
+
+  function renderStock() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const t = i18n[currentLang];
+    const view = getEffectiveView();
+    const readOnly = isReadOnly();
+    const showBrz = (view === "prodovets" || view === "rukovoditel");
+    const canEditPrice = (view === "prodovets" && !readOnly);
+
+    ["main", "uzum", "vulkan"].forEach(wh => {
+      const grid = document.getElementById("grid-" + wh);
+      const items = inventory.filter(item => {
+        if (normWh(item.warehouse) !== wh || item.qty <= 0) return false;
+        if (q) {
+          const hay = `${item.model} ${item.size} ${item.partiya}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const totalQty = items.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("pill-" + wh).textContent = `${totalQty} ${t.pcs}`;
+      document.getElementById("sub-" + wh).textContent = `${items.length} ${t.positions}`;
+
+      if (q && items.length > 0) {
+        document.getElementById("sec-" + wh).classList.add("open");
+      }
+
+      grid.innerHTML = "";
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="empty-state">${t.empty_cards}</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const isLow = item.qty <= 5;
+        const brzHtml = showBrz ? `<span class="brz-tag">BRZ: ${formatSum(item.cost_price)}</span>` : "";
+        const editBtnHtml = canEditPrice
+          ? `<button class="edit-price-btn" onclick="openEditPriceModal(${item.id})" title="${esc(t.edit_price_title)}">✏️</button>`
+          : "";
+
+        let actionsHtml = "";
+        if (!readOnly) {
+          actionsHtml = `
+            <div class="card-actions">
+              <button class="btn-sell" onclick="openSellModal(${item.id})">${t.btn_sold}</button>
+              <button class="btn-transfer" onclick="openTransferModal(${item.id})">${t.btn_transfer}</button>
+            </div>
+          `;
+        } else if (view === "prodovets" || view === "kassir") {
+          actionsHtml = `
+            <div class="card-actions">
+              <button class="btn-sell btn-disabled-view">${t.btn_sold}</button>
+              <button class="btn-transfer btn-disabled-view">${t.btn_transfer}</button>
+            </div>
+          `;
+        }
+
+        const card = document.createElement("div");
+        card.className = "tire-card";
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="tire-title">${esc(item.model)}</div>
+            <span class="size-pill">${esc(item.size)}</span>
+          </div>
+          <div class="price-row">
+            <span class="price-tag">${formatSum(item.sell_price)}</span>
+            ${brzHtml}
+            ${editBtnHtml}
+          </div>
+          <div class="card-info-box">
+            <div>
+              <div class="info-label">${t.party_no}</div>
+              <div class="party-val">${esc(item.partiya || "—")}</div>
+            </div>
+            <div>
+              <div class="info-label" style="text-align:right;">${t.stock_left}</div>
+              <div class="qty-val ${isLow ? 'qty-low' : ''}">${item.qty}<span>${t.pcs}</span></div>
+            </div>
+          </div>
+          ${actionsHtml}
+        `;
+        grid.appendChild(card);
+      });
+    });
+  }
+
+  function renderSizes() {
+    const tbody = document.getElementById("sizesTableBody");
+    const t = i18n[currentLang];
+    const map = new Map();
+
+    catalog.forEach(c => {
+      const key = `${String(c.model || "").toLowerCase()}__${String(c.size || "").toLowerCase()}`;
+      map.set(key, { model: c.model, size: c.size, price: 0, main: 0, uzum: 0, vulkan: 0 });
+    });
+
+    inventory.forEach(i => {
+      const key = `${String(i.model || "").toLowerCase()}__${String(i.size || "").toLowerCase()}`;
+      if (!map.has(key)) {
+        map.set(key, { model: i.model, size: i.size, price: Number(i.sell_price) || 0, main: 0, uzum: 0, vulkan: 0 });
+      }
+      const row = map.get(key);
+      const wh = normWh(i.warehouse);
+      if (i.qty > 0) row[wh] = (row[wh] || 0) + i.qty;
+      if (Number(i.sell_price) > 0) row.price = Number(i.sell_price);
+    });
+
+    tbody.innerHTML = "";
+    if (map.size === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">${t.empty_cards}</td></tr>`;
+    } else {
+      map.forEach(r => {
+        const total = r.main + r.uzum + r.vulkan;
+        const fmt = (n, cls) => n > 0
+          ? `<span class="ok-badge ${cls}">${n} ${t.pcs}</span>`
+          : `<span class="zero-badge">${t.no_stock}</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${esc(r.model)}</strong><br><span class="size-pill" style="margin-top:4px;">${esc(r.size)}</span></td>
+          <td>${fmt(r.main, "c-blue")}</td>
+          <td>${fmt(r.uzum, "c-purple")}</td>
+          <td>${fmt(r.vulkan, "c-green")}</td>
+          <td><strong class="c-orange">${total} ${t.pcs}</strong></td>
+          <td><span class="price-tag">${formatSum(r.price)}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const mList = document.getElementById("catalogModels");
+    const sList = document.getElementById("catalogSizes");
+    const models = [...new Set(catalog.map(c => c.model))];
+    const sizes = [...new Set(catalog.map(c => c.size))];
+    mList.innerHTML = models.map(m => `<option value="${esc(m)}">`).join("");
+    sList.innerHTML = sizes.map(s => `<option value="${esc(s)}">`).join("");
+  }
+
+  function renderHistory() {
+    const list = document.getElementById("historyList");
+    const t = i18n[currentLang];
+    list.innerHTML = "";
+
+    if (history.length === 0) {
+      list.innerHTML = `<div class="empty-state">${t.empty_history}</div>`;
+      return;
+    }
+
+    history.forEach(h => {
+      const row = document.createElement("div");
+      row.className = "history-row";
+
+      const act = normAct(h.action_type);
+      let iconCls = "hist-transfer", iconChar = "⇄", label = t.hist_transfer, qtyColor = "var(--blue)", sign = "";
+      let whDisplay = `${getWhName(h.warehouse_from)} → ${getWhName(h.warehouse_to)}`;
+
+      if (act === "income") {
+        iconCls = "hist-income"; iconChar = "↓"; label = t.hist_income; qtyColor = "var(--green)"; sign = "+";
+        whDisplay = getWhName(h.warehouse_to || "main");
+      } else if (act === "sale") {
+        iconCls = "hist-sale"; iconChar = "+"; label = t.hist_sale; qtyColor = "var(--red)"; sign = "+";
+        whDisplay = getWhName(h.warehouse_from || h.warehouse_to);
+      }
+
+      const actorPart = (loggedAccount === "rukovoditel" && h.actor_role)
+        ? ` • ${getRoleTitle(h.actor_role)}`
+        : "";
+
+      const amt = h.amount != null ? h.amount : (Number(h.qty || 0) * Number(h.sell_price || 0));
+      const titleStr = `${esc(h.model)} ${esc(h.size)} ${h.partiya ? "(" + esc(h.partiya) + ")" : ""}`;
+      row.innerHTML = `
+        <div class="hist-left">
+          <div class="hist-icon ${iconCls}">${iconChar}</div>
+          <div>
+            <div class="hist-title">${titleStr}</div>
+            <div class="hist-meta">${label} • ${whDisplay} • ${formatTime(h.created_at)}${actorPart}</div>
+          </div>
+        </div>
+        <div class="hist-right">
+          <div class="hist-qty" style="color:${qtyColor}">${sign}${h.qty} ${t.pcs}</div>
+          <div class="hist-sum">${formatSum(amt)}</div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function openModal(id) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    document.getElementById(id).classList.add("active");
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+  function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+  function openSellModal(id) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    activeCardId = id;
+    const item = inventory.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById("sellItemInfo").textContent =
+      `${item.model} • ${item.size} (${item.partiya}) — ${getWhName(item.warehouse)}`;
+    document.getElementById("modalSellQty").value = 1;
+    document.getElementById("modalSellQty").max = item.qty;
+    document.getElementById("modalSellPrice").value = Number(item.sell_price) || 0;
+    updateModalSellSummary();
+    openModal("sellModal");
+  }
+
+  function updateModalSellSummary() {
+    const qty = parseInt(document.getElementById("modalSellQty").value, 10) || 0;
+    const price = parseFloat(document.getElementById("modalSellPrice").value) || 0;
+    document.getElementById("modalSellSummary").textContent = formatSum(qty > 0 ? qty * price : 0);
+  }
+
+  async function confirmCardSell() {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    const qty = parseInt(document.getElementById("modalSellQty").value, 10);
+    const customPrice = parseFloat(document.getElementById("modalSellPrice").value);
+    await sellItem(activeCardId, qty, customPrice, () => closeModal("sellModal"));
+  }
+
+  function openEditPriceModal(id) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    activeCardId = id;
+    const item = inventory.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById("editPriceInfo").textContent =
+      `${item.model} • ${item.size} (${item.partiya || "—"}) — ${getWhName(item.warehouse)}`;
+    document.getElementById("editCostInput").value = Number(item.cost_price) || 0;
+    document.getElementById("editSellInput").value = Number(item.sell_price) || 0;
+    openModal("editPriceModal");
+  }
+
+  async function confirmEditPrice() {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    if (isBusy) return;
+    const costVal = parseFloat(document.getElementById("editCostInput").value) || 0;
+    const sellVal = parseFloat(document.getElementById("editSellInput").value) || 0;
+    isBusy = true;
+    setSyncState("syncing");
+    try {
+      const { error } = await sb
+        .from("bars_inventory")
+        .update({ cost_price: costVal, sell_price: sellVal, updated_at: new Date().toISOString() })
+        .eq("id", activeCardId);
+      if (error) throw error;
+      closeModal("editPriceModal");
+      await loadAllData(false);
+      showToast(i18n[currentLang].msg_price_saved);
+    } catch (err) {
+      console.error(err);
+      setSyncState("offline");
+      showToast(i18n[currentLang].err_network);
+    } finally {
+      isBusy = false;
+    }
+  }
+
+  function populateSellTab() {
+    const whSel = document.getElementById("sellTabWh");
+    const itemSel = document.getElementById("sellTabItem");
+    if (!whSel || !itemSel) return;
+    const wh = whSel.value;
+    const t = i18n[currentLang];
+    const items = inventory.filter(i => normWh(i.warehouse) === wh && i.qty > 0);
+    itemSel.innerHTML = items.length
+      ? items.map(i => `<option value="${i.id}">${esc(i.model)} ${esc(i.size)} (${esc(i.partiya)}) — ${i.qty} ${t.pcs} | ${formatSum(i.sell_price)}</option>`).join("")
+      : `<option value="">${t.empty_cards}</option>`;
+    syncSellTabMax();
+  }
+
+  function syncSellTabMax() {
+    const itemSel = document.getElementById("sellTabItem");
+    const qtyInp = document.getElementById("sellTabQty");
+    const priceInp = document.getElementById("sellTabPrice");
+    if (!itemSel || !qtyInp) return;
+    const item = inventory.find(i => i.id === parseInt(itemSel.value, 10));
+    if (item) {
+      qtyInp.max = item.qty;
+      if (parseInt(qtyInp.value, 10) > item.qty) qtyInp.value = item.qty;
+      if (!qtyInp.value || parseInt(qtyInp.value, 10) < 1) qtyInp.value = 1;
+      if (priceInp) priceInp.value = Number(item.sell_price) || 0;
+    } else {
+      qtyInp.removeAttribute("max");
+      if (priceInp) priceInp.value = 0;
+    }
+    updateSellTabSummary();
+  }
+
+  function updateSellTabSummary() {
+    const qtyInp = document.getElementById("sellTabQty");
+    const priceInp = document.getElementById("sellTabPrice");
+    const sumEl = document.getElementById("sellTabSummary");
+    if (!qtyInp || !priceInp || !sumEl) return;
+    const qty = parseInt(qtyInp.value, 10) || 0;
+    const price = parseFloat(priceInp.value) || 0;
+    sumEl.textContent = formatSum(qty > 0 ? price * qty : 0);
+  }
+
+  async function submitTabSell() {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    const id = parseInt(document.getElementById("sellTabItem").value, 10);
+    const qty = parseInt(document.getElementById("sellTabQty").value, 10);
+    const customPrice = parseFloat(document.getElementById("sellTabPrice").value);
+    await sellItem(id, qty, customPrice, () => {
+      document.getElementById("sellTabQty").value = 1;
+    });
+  }
+
+  function renderSellTabSales() {
+    const list = document.getElementById("sellTabList");
+    if (!list) return;
+    const t = i18n[currentLang];
+    list.innerHTML = "";
+
+    if (salesList.length === 0) {
+      list.innerHTML = `<div class="empty-state">${t.empty_sales}</div>`;
+      return;
+    }
+
+    salesList.forEach(s => {
+      const row = document.createElement("div");
+      row.className = "history-row";
+      const actorPart = (loggedAccount === "rukovoditel" && s.sold_by)
+        ? ` • ${getRoleTitle(s.sold_by)}`
+        : "";
+      const titleStr = `${esc(s.model)} ${esc(s.size)} ${s.partiya ? "(" + esc(s.partiya) + ")" : ""}`;
+      row.innerHTML = `
+        <div class="hist-left">
+          <div class="hist-icon hist-sale">+</div>
+          <div>
+            <div class="hist-title">${titleStr}</div>
+            <div class="hist-meta">${t.hist_sale} • ${getWhName(s.warehouse)} • ${formatTime(s.created_at)}${actorPart}</div>
+          </div>
+        </div>
+        <div class="hist-right">
+          <div class="hist-qty" style="color:var(--red)">+${s.qty} ${t.pcs}</div>
+          <div class="hist-sum">${formatSum(s.total_sum)}</div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  // ================= SUPABASE WRITE OPERATIONS =================
+  async function sellItem(itemId, qty, customPrice, onDone) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    if (isBusy) return;
+    const t = i18n[currentLang];
+    if (!itemId || isNaN(qty) || qty <= 0) return showToast(t.err_fill);
+
+    isBusy = true;
+    setSyncState("syncing");
+    try {
+      const { data: freshItem, error: fetchErr } = await sb
+        .from("bars_inventory")
+        .select("*")
+        .eq("id", itemId)
+        .single();
+      if (fetchErr || !freshItem) throw fetchErr || new Error("Not found");
+      if (freshItem.qty < qty) {
+        showToast(t.err_qty);
+        await loadAllData(false);
+        return;
+      }
+
+      const sellPrice = (!isNaN(customPrice) && customPrice >= 0) ? customPrice : (Number(freshItem.sell_price) || 0);
+      const totalSum = qty * sellPrice;
+
+      const { error: updErr } = await sb
+        .from("bars_inventory")
+        .update({ qty: freshItem.qty - qty, updated_at: new Date().toISOString() })
+        .eq("id", freshItem.id);
+      if (updErr) throw updErr;
+
+      const { error: saleErr } = await sb.from("bars_sales").insert({
+        warehouse: freshItem.warehouse,
+        brand: freshItem.brand || "BARS",
+        model: freshItem.model,
+        size: freshItem.size,
+        partiya: freshItem.partiya || "",
+        qty,
+        cost_price: Number(freshItem.cost_price) || 0,
+        sell_price: sellPrice,
+        total_sum: totalSum,
+        client_info: "",
+        sold_by: loggedAccount
+      });
+      if (saleErr) throw saleErr;
+
+      await sb.from("bars_history").insert({
+        action_type: "sale",
+        warehouse_from: freshItem.warehouse,
+        warehouse_to: "",
+        brand: freshItem.brand || "BARS",
+        model: freshItem.model,
+        size: freshItem.size,
+        partiya: freshItem.partiya || "",
+        qty,
+        amount: totalSum,
+        note: "",
+        actor_role: loggedAccount
+      });
+
+      if (onDone) onDone();
+      await loadAllData(false);
+      showToast(t.msg_sold);
+    } catch (err) {
+      console.error(err);
+      setSyncState("offline");
+      showToast(t.err_network);
+    } finally {
+      isBusy = false;
+    }
+  }
+
+  function openTransferModal(id) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    activeCardId = id;
+    const item = inventory.find(i => i.id === id);
+    if (!item) return;
+    const t = i18n[currentLang];
+    document.getElementById("transferItemInfo").textContent =
+      `${item.model} • ${item.size} (${item.partiya}) — ${item.qty} ${t.pcs}`;
+
+    const sel = document.getElementById("modalTransferTo");
+    const curWh = normWh(item.warehouse);
+    const options = [
+      { v: "main", label: t.main_wh },
+      { v: "uzum", label: t.uzum_wh },
+      { v: "vulkan", label: t.vulkan_wh }
+    ].filter(o => o.v !== curWh);
+
+    sel.innerHTML = options.map(o => `<option value="${o.v}">${o.label}</option>`).join("");
+    document.getElementById("modalTransferQty").value = 1;
+    document.getElementById("modalTransferQty").max = item.qty;
+    openModal("transferModal");
+  }
+
+  async function confirmCardTransfer() {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    const qty = parseInt(document.getElementById("modalTransferQty").value, 10);
+    const toWh = document.getElementById("modalTransferTo").value;
+    await moveStock(activeCardId, toWh, qty, () => closeModal("transferModal"));
+  }
+
+  function populateTabTransfer() {
+    const sel = document.getElementById("opTransferItem");
+    const t = i18n[currentLang];
+    const items = inventory.filter(i => normWh(i.warehouse) === "main" && i.qty > 0);
+    sel.innerHTML = items.length
+      ? items.map(i => `<option value="${i.id}">${esc(i.model)} ${esc(i.size)} (${esc(i.partiya)}) — ${i.qty} ${t.pcs}</option>`).join("")
+      : `<option value="">${t.empty_cards}</option>`;
+    syncTabTransferMax();
+  }
+
+  function syncTabTransferMax() {
+    const sel = document.getElementById("opTransferItem");
+    const qtyInp = document.getElementById("opTransferQty");
+    const item = inventory.find(i => i.id === parseInt(sel.value, 10));
+    if (item) {
+      qtyInp.max = item.qty;
+      if (parseInt(qtyInp.value, 10) > item.qty) qtyInp.value = item.qty;
+    } else {
+      qtyInp.removeAttribute("max");
+    }
+  }
+
+  document.getElementById("opTransferItem").addEventListener("change", syncTabTransferMax);
+
+  async function submitTabTransfer() {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    const id = parseInt(document.getElementById("opTransferItem").value, 10);
+    const toWh = document.getElementById("opTransferTo").value;
+    const qty = parseInt(document.getElementById("opTransferQty").value, 10);
+    await moveStock(id, toWh, qty, () => {
+      document.getElementById("opTransferQty").value = 1;
+    });
+  }
+
+  async function moveStock(itemId, toWh, qty, onDone) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    if (isBusy) return;
+    const t = i18n[currentLang];
+    if (!itemId || !toWh || isNaN(qty) || qty <= 0) return showToast(t.err_fill);
+
+    isBusy = true;
+    setSyncState("syncing");
+    try {
+      const { data: freshItem, error: fetchErr } = await sb
+        .from("bars_inventory")
+        .select("*")
+        .eq("id", itemId)
+        .single();
+      if (fetchErr || !freshItem) throw fetchErr || new Error("Not found");
+      if (freshItem.qty < qty) {
+        showToast(t.err_qty);
+        await loadAllData(false);
+        return;
+      }
+      if (normWh(freshItem.warehouse) === toWh) return;
+
+      const { error: decErr } = await sb
+        .from("bars_inventory")
+        .update({ qty: freshItem.qty - qty, updated_at: new Date().toISOString() })
+        .eq("id", freshItem.id);
+      if (decErr) throw decErr;
+
+      const { data: destRows } = await sb
+        .from("bars_inventory")
+        .select("*")
+        .eq("warehouse", toWh)
+        .eq("model", freshItem.model)
+        .eq("size", freshItem.size)
+        .eq("partiya", freshItem.partiya || "")
+        .limit(1);
+
+      if (destRows && destRows.length > 0) {
+        const dest = destRows[0];
+        const { error: incErr } = await sb
+          .from("bars_inventory")
+          .update({
+            qty: dest.qty + qty,
+            cost_price: Number(freshItem.cost_price) || Number(dest.cost_price) || 0,
+            sell_price: Number(freshItem.sell_price) || Number(dest.sell_price) || 0,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", dest.id);
+        if (incErr) throw incErr;
+      } else {
+        const { error: insErr } = await sb
+          .from("bars_inventory")
+          .insert({
+            warehouse: toWh,
+            brand: freshItem.brand || "BARS",
+            model: freshItem.model,
+            size: freshItem.size,
+            partiya: freshItem.partiya || "",
+            qty,
+            cost_price: Number(freshItem.cost_price) || 0,
+            sell_price: Number(freshItem.sell_price) || 0
+          });
+        if (insErr) throw insErr;
+      }
+
+      await sb.from("bars_history").insert({
+        action_type: "transfer",
+        warehouse_from: freshItem.warehouse,
+        warehouse_to: toWh,
+        brand: freshItem.brand || "BARS",
+        model: freshItem.model,
+        size: freshItem.size,
+        partiya: freshItem.partiya || "",
+        qty,
+        amount: qty * (Number(freshItem.sell_price) || 0),
+        note: "",
+        actor_role: loggedAccount
+      });
+
+      if (onDone) onDone();
+      await loadAllData(false);
+      showToast(t.msg_moved);
+    } catch (err) {
+      console.error(err);
+      setSyncState("offline");
+      showToast(t.err_network);
+    } finally {
+      isBusy = false;
+    }
+  }
+
+  async function submitIncome() {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    if (isBusy) return;
+    const t = i18n[currentLang];
+    const model = document.getElementById("incModel").value.trim();
+    const size = document.getElementById("incSize").value.trim();
+    const partiya = document.getElementById("incParty").value.trim() || "P-100";
+    const qty = parseInt(document.getElementById("incQty").value, 10);
+    const cost = parseFloat(document.getElementById("incCost").value) || 0;
+    const price = parseFloat(document.getElementById("incPrice").value) || 0;
+
+    if (!model || !size || isNaN(qty) || qty <= 0) return showToast(t.err_fill);
+
+    isBusy = true;
+    setSyncState("syncing");
+    try {
+      const { data: existingRows } = await sb
+        .from("bars_inventory")
+        .select("*")
+        .eq("warehouse", "main")
+        .ilike("model", model)
+        .ilike("size", size)
+        .ilike("partiya", partiya)
+        .limit(1);
+
+      if (existingRows && existingRows.length > 0) {
+        const ex = existingRows[0];
+        const { error: updErr } = await sb
+          .from("bars_inventory")
+          .update({
+            qty: ex.qty + qty,
+            cost_price: cost > 0 ? cost : ex.cost_price,
+            sell_price: price > 0 ? price : ex.sell_price,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", ex.id);
+        if (updErr) throw updErr;
+      } else {
+        const { error: insErr } = await sb
+          .from("bars_inventory")
+          .insert({
+            warehouse: "main",
+            brand: "BARS",
+            model,
+            size,
+            partiya,
+            qty,
+            cost_price: cost,
+            sell_price: price
+          });
+        if (insErr) throw insErr;
+      }
+
+      const inCatalog = catalog.some(
+        c => String(c.model || "").toLowerCase() === model.toLowerCase() && String(c.size || "").toLowerCase() === size.toLowerCase()
+      );
+      if (!inCatalog) {
+        await sb.from("bars_catalog").insert({ brand: "BARS", model, size });
+      }
+
+      await sb.from("bars_history").insert({
+        action_type: "income",
+        warehouse_from: "",
+        warehouse_to: "main",
+        brand: "BARS",
+        model,
+        size,
+        partiya,
+        qty,
+        amount: qty * price,
+        note: "",
+        actor_role: loggedAccount
+      });
+
+      document.getElementById("incParty").value = "";
+      document.getElementById("incQty").value = 10;
+      await loadAllData(false);
+      showToast(t.msg_income);
+    } catch (err) {
+      console.error(err);
+      setSyncState("offline");
+      showToast(t.err_network);
+    } finally {
+      isBusy = false;
+    }
+  }
+
+  async function addCatalogEntry() {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    if (isBusy) return;
+    const t = i18n[currentLang];
+    const model = document.getElementById("catModel").value.trim();
+    const size = document.getElementById("catSize").value.trim();
+    const price = parseFloat(document.getElementById("catPrice").value) || 0;
+    if (!model || !size) return showToast(t.err_fill);
+
+    isBusy = true;
+    setSyncState("syncing");
+    try {
+      const exists = catalog.some(
+        c => String(c.model || "").toLowerCase() === model.toLowerCase() && String(c.size || "").toLowerCase() === size.toLowerCase()
+      );
+      if (!exists) {
+        const { error: catErr } = await sb.from("bars_catalog").insert({ brand: "BARS", model, size });
+        if (catErr) throw catErr;
+      }
+
+      if (price > 0) {
+        const { data: invMatches } = await sb
+          .from("bars_inventory")
+          .select("id")
+          .ilike("model", model)
+          .ilike("size", size);
+
+        if (invMatches && invMatches.length > 0) {
+          await sb
+            .from("bars_inventory")
+            .update({ sell_price: price, updated_at: new Date().toISOString() })
+            .ilike("model", model)
+            .ilike("size", size);
+        } else {
+          await sb.from("bars_inventory").insert({
+            warehouse: "main",
+            brand: "BARS",
+            model,
+            size,
+            partiya: "CATALOG",
+            qty: 0,
+            cost_price: 0,
+            sell_price: price
+          });
+        }
+      }
+
+      closeModal("catalogModal");
+      document.getElementById("catModel").value = "";
+      document.getElementById("catSize").value = "";
+      document.getElementById("catPrice").value = "";
+      await loadAllData(false);
+      showToast(t.msg_catalog);
+    } catch (err) {
+      console.error(err);
+      setSyncState("offline");
+      showToast(t.err_network);
+    } finally {
+      isBusy = false;
+    }
+  }
+
+  function renderAll() {
+    renderStats();
+    renderStock();
+    renderSizes();
+    populateTabTransfer();
+    populateSellTab();
+    renderSellTabSales();
+    renderHistory();
+  }
+
+  // Init
+  changeLang(currentLang);
+  applyRoleRules();
+  initRealtime();
+  if (loggedAccount) loadAllData(false);
+</script>
+
 </body>
 </html>
