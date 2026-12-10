@@ -308,7 +308,7 @@
     /* STATS GRID */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -348,7 +348,7 @@
     .c-blue { color: var(--blue); }
     .c-purple { color: var(--purple); }
     .c-green { color: var(--green); }
-    .c-red { color: #f87171; }
+    .c-red { color: var(--red); }
 
     /* MAIN TABS */
     .tabs-bar {
@@ -599,7 +599,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -622,22 +622,6 @@
       padding: 4px 8px;
       border-radius: 7px;
       white-space: nowrap;
-    }
-
-    .edit-price-btn {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.32);
-      color: #fbbf24;
-      border-radius: 7px;
-      padding: 3px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .edit-price-btn:hover {
-      background: rgba(245, 158, 11, 0.26);
     }
 
     .card-info-box {
@@ -885,9 +869,22 @@
       justify-content: center;
       user-select: none;
       touch-action: manipulation;
-      position: relative;
-      z-index: 2;
       transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .step-btn.max-btn {
+      width: auto;
+      padding: 0 11px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      border-left: 1px solid var(--border);
+      color: var(--orange);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .step-btn.max-btn:hover {
+      background: rgba(245, 158, 11, 0.18);
     }
 
     .step-btn.minus {
@@ -1045,12 +1042,15 @@
     .hidden { display: none !important; }
 
     @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-card.stat-sold { grid-column: 1 / -1; }
       .cards-grid { grid-template-columns: repeat(2, 1fr); }
       .forms-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 600px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-card.stat-sold { grid-column: 1 / -1; }
       .tabs-bar { grid-template-columns: repeat(2, 1fr); }
       .cards-grid { grid-template-columns: 1fr; }
       .topbar { padding: 12px 14px; }
@@ -1130,7 +1130,7 @@
 
       <select class="role-select hidden" id="rukovoditelViewSelect" onchange="changeRukovoditelView(this.value)">
         <option value="rukovoditel" id="optViewRuk">👁 Руководитель (Все)</option>
-        <option value="prodovets" id="optViewProd">👁 Как Продавец</option>
+        <option value="prodavets" id="optViewProd">👁 Как Продавец</option>
         <option value="kassir" id="optViewKas">👁 Как Кассир</option>
       </select>
 
@@ -1148,16 +1148,12 @@
     <span id="readonlyBannerText">👁 Режим Руководителя: полный доступ ко всем разделам (только просмотр, без права изменений)</span>
   </div>
 
-  <!-- 4 STAT CARDS -->
+  <!-- 5 STAT CARDS -->
   <section class="stats-grid">
     <div class="stat-card">
       <div class="stat-label" data-i18n="total_tires">Всего шин</div>
       <div class="stat-value c-orange" id="statTotal">0</div>
-      <div class="stat-sub">
-        <span data-i18n="sold_today">Продано сегодня</span>: <strong class="c-green" id="statSoldToday">0</strong>
-        &nbsp;•&nbsp;
-        <span data-i18n="sold_total">Всего</span>: <strong class="c-red" id="statSoldTotal">0</strong>
-      </div>
+      <div class="stat-sub" data-i18n="pcs">шт</div>
     </div>
     <div class="stat-card">
       <div class="stat-label" data-i18n="main_wh">Общий склад</div>
@@ -1173,6 +1169,11 @@
       <div class="stat-label" data-i18n="vulkan_wh">Вулканизация</div>
       <div class="stat-value c-green" id="statVulkan">0</div>
       <div class="stat-sub" data-i18n="pcs">шт</div>
+    </div>
+    <div class="stat-card stat-sold">
+      <div class="stat-label" data-i18n="sold_total">Продано всего</div>
+      <div class="stat-value c-red" id="statSoldTotal">0</div>
+      <div class="stat-sub"><span data-i18n="sold_today">Продано сегодня</span>: <strong id="statSoldToday">0</strong></div>
     </div>
   </section>
 
@@ -1304,6 +1305,9 @@
         <span data-i18n="sizes_title">Каталог шин и остатки по размерам</span>
         <button class="pill-btn prodovets-only write-action" id="btnAddCatalog" onclick="openModal('catalogModal')" data-i18n="add_catalog">+ Добавить в каталог</button>
       </div>
+      <div class="search-wrap" style="margin-bottom: 12px;">
+        <input type="text" class="search-box" id="sizesSearchInput" oninput="renderSizes()" placeholder="Поиск: размер, модель...">
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1348,6 +1352,7 @@
             <button type="button" class="step-btn minus write-action" onclick="stepNum('incQty', -1)">−</button>
             <input type="number" class="form-input write-input" id="incQty" value="10" min="1" step="1">
             <button type="button" class="step-btn plus write-action" onclick="stepNum('incQty', 1)">+</button>
+            <button type="button" class="step-btn max-btn write-action" onclick="setMaxNum('incQty', 100)">MAX</button>
           </div>
         </div>
         <div class="form-group">
@@ -1389,6 +1394,7 @@
             <button type="button" class="step-btn minus write-action" onclick="stepNum('opTransferQty', -1)">−</button>
             <input type="number" class="form-input write-input" id="opTransferQty" value="1" min="1" step="1">
             <button type="button" class="step-btn plus write-action" onclick="stepNum('opTransferQty', 1)">+</button>
+            <button type="button" class="step-btn max-btn write-action" onclick="setMaxNum('opTransferQty', 100)">MAX</button>
           </div>
         </div>
         <button class="btn-primary write-action" id="btnDoTabTransfer" onclick="submitTabTransfer()" data-i18n="btn_do_transfer">Перевести товар</button>
@@ -1419,11 +1425,8 @@
             <button type="button" class="step-btn minus write-action" onclick="stepNum('sellTabQty', -1); updateSellTabSummary();">−</button>
             <input type="number" class="form-input write-input" id="sellTabQty" value="1" min="1" step="1" oninput="updateSellTabSummary()">
             <button type="button" class="step-btn plus write-action" onclick="stepNum('sellTabQty', 1); updateSellTabSummary();">+</button>
+            <button type="button" class="step-btn max-btn write-action" onclick="setMaxNum('sellTabQty', 100)">MAX</button>
           </div>
-        </div>
-        <div class="form-group">
-          <label data-i18n="lbl_price">Цена продажи (сум)</label>
-          <input type="number" class="form-input write-input" id="sellTabPrice" min="0" step="any" placeholder="0" oninput="updateSellTabSummary()">
         </div>
         <div class="sell-summary-box">
           <span style="color: var(--text-muted);" data-i18n="lbl_total_sum">Итого сумма</span>
@@ -1463,40 +1466,13 @@
     <div class="form-group">
       <label data-i18n="lbl_qty">Количество (шт)</label>
       <div class="num-stepper">
-        <button type="button" class="step-btn minus" onclick="stepNum('modalSellQty', -1); updateModalSellSummary();">−</button>
-        <input type="number" class="form-input" id="modalSellQty" value="1" min="1" step="1" oninput="updateModalSellSummary()">
-        <button type="button" class="step-btn plus" onclick="stepNum('modalSellQty', 1); updateModalSellSummary();">+</button>
+        <button type="button" class="step-btn minus" onclick="stepNum('modalSellQty', -1)">−</button>
+        <input type="number" class="form-input" id="modalSellQty" value="1" min="1" step="1">
+        <button type="button" class="step-btn plus" onclick="stepNum('modalSellQty', 1)">+</button>
+        <button type="button" class="step-btn max-btn" onclick="setMaxNum('modalSellQty', 100)">MAX</button>
       </div>
     </div>
-    <div class="form-group">
-      <label data-i18n="lbl_price">Цена продажи (сум)</label>
-      <input type="number" class="form-input" id="modalSellPrice" min="0" step="any" oninput="updateModalSellSummary()">
-    </div>
-    <div class="sell-summary-box">
-      <span style="color: var(--text-muted);" data-i18n="lbl_total_sum">Итого сумма</span>
-      <strong class="c-green" id="modalSellSummary">0 сум</strong>
-    </div>
     <button class="btn-sell" id="btnConfirmCardSell" style="width: 100%; padding: 12px;" onclick="confirmCardSell()" data-i18n="confirm_sell">+ Продано</button>
-  </div>
-</div>
-
-<!-- MODAL: EDIT PRICE (PRODOVETS) -->
-<div class="modal" id="editPriceModal" onclick="backdropClose(event, 'editPriceModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 data-i18n="edit_price_title">Изменить цену</h3>
-      <button class="modal-close" onclick="closeModal('editPriceModal')">&times;</button>
-    </div>
-    <p id="editPriceInfo" style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;"></p>
-    <div class="form-group">
-      <label data-i18n="lbl_cost">Себестоимость BRZ (сум)</label>
-      <input type="number" class="form-input" id="editCostInput" min="0" step="any">
-    </div>
-    <div class="form-group">
-      <label data-i18n="lbl_price">Цена продажи (сум)</label>
-      <input type="number" class="form-input" id="editSellInput" min="0" step="any">
-    </div>
-    <button class="btn-primary" onclick="confirmEditPrice()" data-i18n="btn_save">Сохранить</button>
   </div>
 </div>
 
@@ -1518,6 +1494,7 @@
         <button type="button" class="step-btn minus" onclick="stepNum('modalTransferQty', -1)">−</button>
         <input type="number" class="form-input" id="modalTransferQty" value="1" min="1" step="1">
         <button type="button" class="step-btn plus" onclick="stepNum('modalTransferQty', 1)">+</button>
+        <button type="button" class="step-btn max-btn" onclick="setMaxNum('modalTransferQty', 100)">MAX</button>
       </div>
     </div>
     <button class="btn-primary" id="btnConfirmCardTransfer" onclick="confirmCardTransfer()" data-i18n="btn_do_transfer">Перевести товар</button>
@@ -1559,8 +1536,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const ACCOUNTS = {
-    prodavets:   { pass: "prod1122", role: "prodovets" },
-    prodovets:   { pass: "prod1122", role: "prodovets" },
+    prodavets:   { pass: "prod1122", role: "prodavets" },
     kassir:      { pass: "kas3344",  role: "kassir" },
     rukovoditel: { pass: "ruk7788",  role: "rukovoditel" }
   };
@@ -1586,8 +1562,8 @@
       err_network: "Ошибка связи с базой! Проверьте интернет.",
       subtitle: "Учёт шинного склада",
       total_tires: "Всего шин",
-      sold_today: "Сегодня",
-      sold_total: "Всего продано",
+      sold_today: "Продано сегодня",
+      sold_total: "Продано всего",
       main_wh: "Общий склад",
       uzum_wh: "Uzum склад",
       vulkan_wh: "Вулканизация",
@@ -1636,7 +1612,6 @@
       btn_do_transfer: "Перевести товар",
       history_title: "История операций",
       sell_modal_title: "Продажа (+)",
-      edit_price_title: "Изменить цену",
       modal_transfer_title: "Перевод товара",
       confirm_sell: "+ Продано",
       btn_save: "Сохранить",
@@ -1648,7 +1623,6 @@
       msg_moved: "Товар переведён",
       msg_income: "Приход добавлен",
       msg_catalog: "Добавлено в каталог",
-      msg_price_saved: "Цена обновлена",
       msg_refreshed: "База обновлена",
       hist_income: "Приход",
       hist_sale: "Продано (+)",
@@ -1674,7 +1648,7 @@
       err_network: "База билан алоқа хатоси! Интернетни текширинг.",
       subtitle: "Шина склади ҳисоби",
       total_tires: "Жами шиналар",
-      sold_today: "Бугун",
+      sold_today: "Бугун сотилди",
       sold_total: "Жами сотилди",
       main_wh: "Общий склад",
       uzum_wh: "Uzum склад",
@@ -1724,7 +1698,6 @@
       btn_do_transfer: "Складга ўтказиш",
       history_title: "Операциялар тарихи",
       sell_modal_title: "Сотув (+)",
-      edit_price_title: "Нархни ўзгартириш",
       modal_transfer_title: "Товарни ўтказиш",
       confirm_sell: "+ Сотилди",
       btn_save: "Сақлаш",
@@ -1736,7 +1709,6 @@
       msg_moved: "Товар ўтказилди",
       msg_income: "Кирим қўшилди",
       msg_catalog: "Каталогга қўшилди",
-      msg_price_saved: "Нарх янгиланди",
       msg_refreshed: "Маълумотлар янгиланди",
       hist_income: "Кирим",
       hist_sale: "Сотилди (+)",
@@ -1753,26 +1725,76 @@
 
   let currentLang = localStorage.getItem("bars_v2_lang") || "ru";
   let loggedAccount = localStorage.getItem("bars_v4_auth") || null;
-  let viewedRole = localStorage.getItem("bars_v4_view") || "prodovets";
+  let viewedRole = localStorage.getItem("bars_v4_view") || "prodavets";
+
+  const PRESET_BARS_CATALOG = [
+    { model: "BARS TIMEFLEXX F", size: "165/70 R 13 79T" },
+    { model: "BARS TIMEFLEXX T", size: "165/70 R 13 79T" },
+    { model: "BARS BR210",       size: "165/70 R 13 79T" },
+    { model: "BARS BR200",       size: "175/70 R 12 80T" },
+    { model: "BARS BR210",       size: "175/70 R 12 80T" },
+    { model: "BARS BR210",       size: "175/70 R 12 81T" },
+    { model: "BARS BR210",       size: "175/70 R 12" },
+    { model: "BARS BR210",       size: "175/70 R 13 82T" },
+    { model: "BARS TIMEFLEXX F", size: "175/70 R 13 82T" },
+    { model: "BARS TIMEFLEXX T", size: "175/70 R 13 82T" },
+    { model: "BARS BR210",       size: "175/70 R 13 86T" },
+    { model: "BARS BR210",       size: "175/70 R13" },
+    { model: "BARS F",           size: "175/70 R13" },
+    { model: "BARS BR210",       size: "185/70 R 13 86T" },
+    { model: "BARS TIMEFLEXX F", size: "185/70 R 13 86T" },
+    { model: "BARS TIMEFLEXX T", size: "185/70 R 13 86T" },
+    { model: "BARS",             size: "185/60 R14" },
+    { model: "BARS",             size: "185/65 R14" },
+    { model: "BARS TIMEFLEXX F", size: "185/65 R 14 86H" },
+    { model: "BARS TIMEFLEXX F", size: "185/70 R 14 88T" },
+    { model: "BARS TIMEFLEXX T", size: "185/70 R 14 88T" },
+    { model: "BARS BR210",       size: "185/70 R 14 88T" },
+    { model: "BARS",             size: "195/70 R14" },
+    { model: "BARS F",           size: "205/70 R14" },
+    { model: "BARS BR220",       size: "205/70 R 14 91T" },
+    { model: "BARS TIMEFLEXX F", size: "205/70 R 14 94H" },
+    { model: "BARS TIMEFLEXX T", size: "205/70 R 14 94H" },
+    { model: "BARS TIMEFLEXX F", size: "195/60 R 15 88H" },
+    { model: "BARS MZ777",       size: "195/60 R 15 88H" },
+    { model: "BARS MZ770",       size: "195/60 R 15 88H" },
+    { model: "BARS",             size: "195/65 R15" },
+    { model: "BARS MZ777",       size: "195/65 R15" },
+    { model: "BARS MZ770",       size: "195/65 R 15 91H" },
+    { model: "BARS TIMEFLEXX F", size: "195/65 R 15 91H" },
+    { model: "BARS MZ770",       size: "205/65 R15" },
+    { model: "BARS TIMEFLEXX F", size: "205/65 R 15 94H" },
+    { model: "BARS MZ770",       size: "205/65 R 15 94H" },
+    { model: "BARS",             size: "225/70 R15C" },
+    { model: "BARS TIMEFLEXX F", size: "205/55 R 16 91H" },
+    { model: "BARS T",           size: "205/60 R16" },
+    { model: "BARS TIMEFLEXX T", size: "205/60 R 16 96H XL" },
+    { model: "BARS TIMEFLEXX F", size: "205/60 R 16 96H XL" },
+    { model: "BARS F",           size: "205/65 R16" },
+    { model: "BARS T",           size: "205/65 R16" },
+    { model: "BARS",             size: "185/75 R16C" },
+    { model: "BARS XL607",       size: "185/75 R 16C 104/102P" },
+    { model: "BARS XL607",       size: "195/75 R 16C 107/105R" },
+    { model: "BARS SOLARFLEXX",   size: "225/75 R 16 108T XL" },
+    { model: "BARS BR610",       size: "225/75 R 16C 121/120N" },
+    { model: "BARS TIMEFLEXX F", size: "215/55 R 17 98W XL" },
+    { model: "BARS SOLARFLEXX",   size: "225/60 R 17 99H" },
+    { model: "BARS",             size: "235/65 R17" },
+    { model: "BARS T",           size: "235/65 R17" },
+    { model: "BARS TIMEFLEXX F", size: "225/50 R 18 95W" },
+    { model: "BARS F",           size: "235/60 R18" },
+    { model: "BARS TIMEFLEXX T", size: "235/60 R 18 107V XL" },
+    { model: "BARS TIMEFLEXX F", size: "235/50 R 19 103W XL" },
+    { model: "BARS T",           size: "235/55 R19" },
+    { model: "BARS F",           size: "235/55 R19" },
+    { model: "BARS BR210",       size: "175/70 R12" }
+  ];
 
   let activeTab = "stock";
   let activeCardId = null;
   let isBusy = false;
   let reloadTimer = null;
-
-  function normWh(w) {
-    const s = String(w || "").toLowerCase();
-    if (s.includes("uzum")) return "uzum";
-    if (s.includes("vulk") || s.includes("вулк")) return "vulkan";
-    return "main";
-  }
-
-  function normAct(a) {
-    const s = String(a || "").toLowerCase();
-    if (s.includes("sale") || s.includes("sell") || s.includes("сотув") || s.includes("прод")) return "sale";
-    if (s.includes("tr") || s.includes("move") || s.includes("перем") || s.includes("перев")) return "transfer";
-    return "income";
-  }
+  let presetSynced = false;
 
   function esc(str) {
     return String(str ?? "")
@@ -1846,8 +1868,8 @@
 
   function getRoleTitle(r) {
     const t = i18n[currentLang];
-    if (r === "prodovets" || r === "seller") return t.role_prodovets;
-    if (r === "kassir" || r === "cashier") return t.role_kassir;
+    if (r === "prodavets") return t.role_prodovets;
+    if (r === "kassir") return t.role_kassir;
     return t.role_rukovoditel;
   }
 
@@ -1858,7 +1880,7 @@
     const banner = document.getElementById("readonlyBanner");
     const bannerText = document.getElementById("readonlyBannerText");
 
-    if (!loggedAccount || !["prodovets", "kassir", "rukovoditel"].includes(loggedAccount)) {
+    if (!loggedAccount || !ACCOUNTS[loggedAccount]) {
       loggedAccount = null;
       document.getElementById("loginOverlay").classList.remove("hidden");
       return;
@@ -1875,7 +1897,7 @@
       document.getElementById("optViewKas").textContent = t.view_as_kas;
 
       banner.classList.remove("hidden");
-      if (viewedRole === "prodovets") bannerText.textContent = t.readonly_banner_prod;
+      if (viewedRole === "prodavets") bannerText.textContent = t.readonly_banner_prod;
       else if (viewedRole === "kassir") bannerText.textContent = t.readonly_banner_kas;
       else bannerText.textContent = t.readonly_banner_all;
     } else {
@@ -1886,7 +1908,7 @@
     }
 
     const view = getEffectiveView();
-    const showProdavetsFeatures = (view === "prodovets" || view === "rukovoditel");
+    const showProdavetsFeatures = (view === "prodavets" || view === "rukovoditel");
 
     document.querySelectorAll(".prodovets-only").forEach(el => {
       el.classList.toggle("hidden", !showProdavetsFeatures);
@@ -1910,12 +1932,10 @@
     if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
     const inp = document.getElementById(id);
     if (!inp) return;
-    const stepAttr = parseFloat(inp.getAttribute("step"));
-    const step = (!isNaN(stepAttr) && stepAttr > 0) ? stepAttr : 1;
-    const minAttr = inp.hasAttribute("min") ? parseFloat(inp.getAttribute("min")) : NaN;
-    const min = !isNaN(minAttr) ? minAttr : -Infinity;
-    const maxAttr = (inp.hasAttribute("max") && inp.getAttribute("max") !== "") ? parseFloat(inp.getAttribute("max")) : NaN;
-    const max = !isNaN(maxAttr) ? maxAttr : Infinity;
+    const step = parseFloat(inp.getAttribute("step")) || 1;
+    const min = inp.hasAttribute("min") ? parseFloat(inp.getAttribute("min")) : -Infinity;
+    const hasMax = inp.hasAttribute("max") && inp.getAttribute("max") !== "";
+    const max = hasMax ? parseFloat(inp.getAttribute("max")) : Infinity;
     let cur = parseFloat(inp.value);
     if (isNaN(cur)) {
       cur = dir > 0 ? (min > 0 ? min - step : 0) : (min > 0 ? min : 0);
@@ -1924,14 +1944,23 @@
     if (next < min) next = min;
     if (next > max) {
       next = max;
-      if (dir > 0 && isFinite(max)) {
-        const msg = currentLang === "uz"
-          ? `Омборда фақат ${max} дона бор`
-          : `На складе только ${max} шт`;
-        showToast(msg);
+      if (hasMax) {
+        showToast(currentLang === "uz" ? `Складда фақат ${max} дона бор!` : `На складе только ${max} шт!`);
       }
     }
     inp.value = next;
+  }
+
+  function setMaxNum(id, fallbackMax = 100) {
+    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const hasMax = inp.hasAttribute("max") && inp.getAttribute("max") !== "";
+    const maxVal = hasMax ? parseFloat(inp.getAttribute("max")) : fallbackMax;
+    if (!isNaN(maxVal) && maxVal > 0) {
+      inp.value = maxVal;
+    }
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
   function formatSum(val) {
@@ -1967,6 +1996,8 @@
       if (i18n[lang][k]) el.textContent = i18n[lang][k];
     });
     document.getElementById("searchInput").placeholder = i18n[lang].search_ph;
+    const ss = document.getElementById("sizesSearchInput");
+    if (ss) ss.placeholder = i18n[lang].search_ph;
     applyRoleRules();
     renderAll();
   }
@@ -1995,7 +2026,7 @@
       const [catRes, invRes, salesRes, histRes] = await Promise.all([
         sb.from("bars_catalog").select("*").order("id", { ascending: true }),
         sb.from("bars_inventory").select("*").order("id", { ascending: true }),
-        sb.from("bars_sales").select("*").order("created_at", { ascending: false }).limit(500),
+        sb.from("bars_sales").select("*").order("created_at", { ascending: false }).limit(1000),
         sb.from("bars_history").select("*").order("created_at", { ascending: false }).limit(200)
       ]);
 
@@ -2005,16 +2036,33 @@
       if (histRes.error) throw histRes.error;
 
       catalog = catRes.data || [];
+      if (!presetSynced) {
+        presetSynced = true;
+        const existingKeys = new Set(
+          catalog.map(c => `${(c.model || "").trim().toLowerCase()}__${(c.size || "").trim().toLowerCase()}`)
+        );
+        const missing = PRESET_BARS_CATALOG.filter(
+          p => !existingKeys.has(`${p.model.toLowerCase()}__${p.size.toLowerCase()}`)
+        );
+        if (missing.length > 0) {
+          const { data: inserted, error: insCatErr } = await sb
+            .from("bars_catalog")
+            .insert(missing.map(p => ({ brand: "BARS", model: p.model, size: p.size })))
+            .select();
+          if (!insCatErr && inserted) {
+            catalog = catalog.concat(inserted);
+          }
+        }
+      }
       inventory = invRes.data || [];
       salesList = salesRes.data || [];
       history = histRes.data || [];
 
       const todayStr = new Date().toDateString();
       soldToday = salesList
-        .filter(s => new Date(s.created_at).toDateString() === todayStr)
+        .filter(s => s.created_at && new Date(s.created_at).toDateString() === todayStr)
         .reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
-      soldTotal = salesList
-        .reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+      soldTotal = salesList.reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
 
       setSyncState("ok");
       renderAll();
@@ -2043,6 +2091,7 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "bars_history" }, scheduleReload)
       .subscribe((status) => {
         if (status === "SUBSCRIBED") setSyncState("ok");
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setSyncState("offline");
       });
 
     document.addEventListener("visibilitychange", () => {
@@ -2057,10 +2106,9 @@
     let main = 0, uzum = 0, vulkan = 0;
     inventory.forEach(i => {
       if (i.qty <= 0) return;
-      const wh = normWh(i.warehouse);
-      if (wh === "main") main += i.qty;
-      if (wh === "uzum") uzum += i.qty;
-      if (wh === "vulkan") vulkan += i.qty;
+      if (i.warehouse === "main") main += i.qty;
+      if (i.warehouse === "uzum") uzum += i.qty;
+      if (i.warehouse === "vulkan") vulkan += i.qty;
     });
     document.getElementById("statTotal").textContent = main + uzum + vulkan;
     document.getElementById("statMain").textContent = main;
@@ -2072,12 +2120,10 @@
 
   function getWhName(wh) {
     const t = i18n[currentLang];
-    const key = normWh(wh);
-    if (!wh) return "";
-    if (key === "main") return t.badge_main;
-    if (key === "uzum") return t.badge_uzum;
-    if (key === "vulkan") return t.badge_vulkan;
-    return wh;
+    if (wh === "main") return t.badge_main;
+    if (wh === "uzum") return t.badge_uzum;
+    if (wh === "vulkan") return t.badge_vulkan;
+    return wh || "";
   }
 
   function renderStock() {
@@ -2085,13 +2131,12 @@
     const t = i18n[currentLang];
     const view = getEffectiveView();
     const readOnly = isReadOnly();
-    const showBrz = (view === "prodovets" || view === "rukovoditel");
-    const canEditPrice = (view === "prodovets" && !readOnly);
+    const showBrz = (view === "prodavets" || view === "rukovoditel");
 
     ["main", "uzum", "vulkan"].forEach(wh => {
       const grid = document.getElementById("grid-" + wh);
       const items = inventory.filter(item => {
-        if (normWh(item.warehouse) !== wh || item.qty <= 0) return false;
+        if (item.warehouse !== wh || item.qty <= 0) return false;
         if (q) {
           const hay = `${item.model} ${item.size} ${item.partiya}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2116,9 +2161,6 @@
       items.forEach(item => {
         const isLow = item.qty <= 5;
         const brzHtml = showBrz ? `<span class="brz-tag">BRZ: ${formatSum(item.cost_price)}</span>` : "";
-        const editBtnHtml = canEditPrice
-          ? `<button class="edit-price-btn" onclick="openEditPriceModal(${item.id})" title="${esc(t.edit_price_title)}">✏️</button>`
-          : "";
 
         let actionsHtml = "";
         if (!readOnly) {
@@ -2128,7 +2170,7 @@
               <button class="btn-transfer" onclick="openTransferModal(${item.id})">${t.btn_transfer}</button>
             </div>
           `;
-        } else if (view === "prodovets" || view === "kassir") {
+        } else if (view === "prodavets" || view === "kassir") {
           actionsHtml = `
             <div class="card-actions">
               <button class="btn-sell btn-disabled-view">${t.btn_sold}</button>
@@ -2147,7 +2189,6 @@
           <div class="price-row">
             <span class="price-tag">${formatSum(item.sell_price)}</span>
             ${brzHtml}
-            ${editBtnHtml}
           </div>
           <div class="card-info-box">
             <div>
@@ -2172,26 +2213,35 @@
     const map = new Map();
 
     catalog.forEach(c => {
-      const key = `${String(c.model || "").toLowerCase()}__${String(c.size || "").toLowerCase()}`;
-      map.set(key, { model: c.model, size: c.size, price: 0, main: 0, uzum: 0, vulkan: 0 });
+      const m = (c.model || "").trim();
+      const s = (c.size || "").trim();
+      if (!m || !s) return;
+      const key = `${m.toLowerCase()}__${s.toLowerCase()}`;
+      map.set(key, { model: m, size: s, price: 0, main: 0, uzum: 0, vulkan: 0 });
     });
 
     inventory.forEach(i => {
-      const key = `${String(i.model || "").toLowerCase()}__${String(i.size || "").toLowerCase()}`;
+      const m = (i.model || "").trim();
+      const s = (i.size || "").trim();
+      if (!m || !s) return;
+      const key = `${m.toLowerCase()}__${s.toLowerCase()}`;
       if (!map.has(key)) {
-        map.set(key, { model: i.model, size: i.size, price: Number(i.sell_price) || 0, main: 0, uzum: 0, vulkan: 0 });
+        map.set(key, { model: m, size: s, price: Number(i.sell_price) || 0, main: 0, uzum: 0, vulkan: 0 });
       }
       const row = map.get(key);
-      const wh = normWh(i.warehouse);
-      if (i.qty > 0) row[wh] = (row[wh] || 0) + i.qty;
+      if (i.qty > 0) row[i.warehouse] = (row[i.warehouse] || 0) + i.qty;
       if (Number(i.sell_price) > 0) row.price = Number(i.sell_price);
     });
 
+    const sqEl = document.getElementById("sizesSearchInput");
+    const sq = sqEl ? sqEl.value.trim().toLowerCase() : "";
+    const rows = [...map.values()].filter(r => !sq || `${r.model} ${r.size}`.toLowerCase().includes(sq));
+
     tbody.innerHTML = "";
-    if (map.size === 0) {
+    if (rows.length === 0) {
       tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">${t.empty_cards}</td></tr>`;
     } else {
-      map.forEach(r => {
+      rows.forEach(r => {
         const total = r.main + r.uzum + r.vulkan;
         const fmt = (n, cls) => n > 0
           ? `<span class="ok-badge ${cls}">${n} ${t.pcs}</span>`
@@ -2212,8 +2262,8 @@
 
     const mList = document.getElementById("catalogModels");
     const sList = document.getElementById("catalogSizes");
-    const models = [...new Set(catalog.map(c => c.model))];
-    const sizes = [...new Set(catalog.map(c => c.size))];
+    const models = [...new Set(catalog.map(c => c.model).filter(Boolean))];
+    const sizes = [...new Set(catalog.map(c => c.size).filter(Boolean))];
     mList.innerHTML = models.map(m => `<option value="${esc(m)}">`).join("");
     sList.innerHTML = sizes.map(s => `<option value="${esc(s)}">`).join("");
   }
@@ -2232,23 +2282,21 @@
       const row = document.createElement("div");
       row.className = "history-row";
 
-      const act = normAct(h.action_type);
       let iconCls = "hist-transfer", iconChar = "⇄", label = t.hist_transfer, qtyColor = "var(--blue)", sign = "";
       let whDisplay = `${getWhName(h.warehouse_from)} → ${getWhName(h.warehouse_to)}`;
 
-      if (act === "income") {
+      if (h.action_type === "income") {
         iconCls = "hist-income"; iconChar = "↓"; label = t.hist_income; qtyColor = "var(--green)"; sign = "+";
         whDisplay = getWhName(h.warehouse_to || "main");
-      } else if (act === "sale") {
+      } else if (h.action_type === "sale") {
         iconCls = "hist-sale"; iconChar = "+"; label = t.hist_sale; qtyColor = "var(--red)"; sign = "+";
-        whDisplay = getWhName(h.warehouse_from || h.warehouse_to);
+        whDisplay = getWhName(h.warehouse_from);
       }
 
       const actorPart = (loggedAccount === "rukovoditel" && h.actor_role)
         ? ` • ${getRoleTitle(h.actor_role)}`
         : "";
 
-      const amt = h.amount != null ? h.amount : (Number(h.qty || 0) * Number(h.sell_price || 0));
       const titleStr = `${esc(h.model)} ${esc(h.size)} ${h.partiya ? "(" + esc(h.partiya) + ")" : ""}`;
       row.innerHTML = `
         <div class="hist-left">
@@ -2260,7 +2308,7 @@
         </div>
         <div class="hist-right">
           <div class="hist-qty" style="color:${qtyColor}">${sign}${h.qty} ${t.pcs}</div>
-          <div class="hist-sum">${formatSum(amt)}</div>
+          <div class="hist-sum">${formatSum(h.amount)}</div>
         </div>
       `;
       list.appendChild(row);
@@ -2279,63 +2327,18 @@
     activeCardId = id;
     const item = inventory.find(i => i.id === id);
     if (!item) return;
+    const partStr = item.partiya ? ` (${item.partiya})` : "";
     document.getElementById("sellItemInfo").textContent =
-      `${item.model} • ${item.size} (${item.partiya}) — ${getWhName(item.warehouse)}`;
+      `${item.model} • ${item.size}${partStr} — ${getWhName(item.warehouse)} | ${formatSum(item.sell_price)}`;
     document.getElementById("modalSellQty").value = 1;
     document.getElementById("modalSellQty").max = item.qty;
-    document.getElementById("modalSellPrice").value = Number(item.sell_price) || 0;
-    updateModalSellSummary();
     openModal("sellModal");
-  }
-
-  function updateModalSellSummary() {
-    const qty = parseInt(document.getElementById("modalSellQty").value, 10) || 0;
-    const price = parseFloat(document.getElementById("modalSellPrice").value) || 0;
-    document.getElementById("modalSellSummary").textContent = formatSum(qty > 0 ? qty * price : 0);
   }
 
   async function confirmCardSell() {
     if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
     const qty = parseInt(document.getElementById("modalSellQty").value, 10);
-    const customPrice = parseFloat(document.getElementById("modalSellPrice").value);
-    await sellItem(activeCardId, qty, customPrice, () => closeModal("sellModal"));
-  }
-
-  function openEditPriceModal(id) {
-    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
-    activeCardId = id;
-    const item = inventory.find(i => i.id === id);
-    if (!item) return;
-    document.getElementById("editPriceInfo").textContent =
-      `${item.model} • ${item.size} (${item.partiya || "—"}) — ${getWhName(item.warehouse)}`;
-    document.getElementById("editCostInput").value = Number(item.cost_price) || 0;
-    document.getElementById("editSellInput").value = Number(item.sell_price) || 0;
-    openModal("editPriceModal");
-  }
-
-  async function confirmEditPrice() {
-    if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
-    if (isBusy) return;
-    const costVal = parseFloat(document.getElementById("editCostInput").value) || 0;
-    const sellVal = parseFloat(document.getElementById("editSellInput").value) || 0;
-    isBusy = true;
-    setSyncState("syncing");
-    try {
-      const { error } = await sb
-        .from("bars_inventory")
-        .update({ cost_price: costVal, sell_price: sellVal, updated_at: new Date().toISOString() })
-        .eq("id", activeCardId);
-      if (error) throw error;
-      closeModal("editPriceModal");
-      await loadAllData(false);
-      showToast(i18n[currentLang].msg_price_saved);
-    } catch (err) {
-      console.error(err);
-      setSyncState("offline");
-      showToast(i18n[currentLang].err_network);
-    } finally {
-      isBusy = false;
-    }
+    await sellItem(activeCardId, qty, () => closeModal("sellModal"));
   }
 
   function populateSellTab() {
@@ -2344,9 +2347,9 @@
     if (!whSel || !itemSel) return;
     const wh = whSel.value;
     const t = i18n[currentLang];
-    const items = inventory.filter(i => normWh(i.warehouse) === wh && i.qty > 0);
+    const items = inventory.filter(i => i.warehouse === wh && i.qty > 0);
     itemSel.innerHTML = items.length
-      ? items.map(i => `<option value="${i.id}">${esc(i.model)} ${esc(i.size)} (${esc(i.partiya)}) — ${i.qty} ${t.pcs} | ${formatSum(i.sell_price)}</option>`).join("")
+      ? items.map(i => `<option value="${i.id}">${esc(i.model)} ${esc(i.size)} ${i.partiya ? "(" + esc(i.partiya) + ")" : ""} — ${i.qty} ${t.pcs} | ${formatSum(i.sell_price)}</option>`).join("")
       : `<option value="">${t.empty_cards}</option>`;
     syncSellTabMax();
   }
@@ -2354,37 +2357,33 @@
   function syncSellTabMax() {
     const itemSel = document.getElementById("sellTabItem");
     const qtyInp = document.getElementById("sellTabQty");
-    const priceInp = document.getElementById("sellTabPrice");
     if (!itemSel || !qtyInp) return;
     const item = inventory.find(i => i.id === parseInt(itemSel.value, 10));
     if (item) {
       qtyInp.max = item.qty;
       if (parseInt(qtyInp.value, 10) > item.qty) qtyInp.value = item.qty;
       if (!qtyInp.value || parseInt(qtyInp.value, 10) < 1) qtyInp.value = 1;
-      if (priceInp) priceInp.value = Number(item.sell_price) || 0;
     } else {
       qtyInp.removeAttribute("max");
-      if (priceInp) priceInp.value = 0;
     }
     updateSellTabSummary();
   }
 
   function updateSellTabSummary() {
+    const itemSel = document.getElementById("sellTabItem");
     const qtyInp = document.getElementById("sellTabQty");
-    const priceInp = document.getElementById("sellTabPrice");
     const sumEl = document.getElementById("sellTabSummary");
-    if (!qtyInp || !priceInp || !sumEl) return;
+    if (!itemSel || !qtyInp || !sumEl) return;
+    const item = inventory.find(i => i.id === parseInt(itemSel.value, 10));
     const qty = parseInt(qtyInp.value, 10) || 0;
-    const price = parseFloat(priceInp.value) || 0;
-    sumEl.textContent = formatSum(qty > 0 ? price * qty : 0);
+    sumEl.textContent = formatSum(item && qty > 0 ? item.sell_price * qty : 0);
   }
 
   async function submitTabSell() {
     if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
     const id = parseInt(document.getElementById("sellTabItem").value, 10);
     const qty = parseInt(document.getElementById("sellTabQty").value, 10);
-    const customPrice = parseFloat(document.getElementById("sellTabPrice").value);
-    await sellItem(id, qty, customPrice, () => {
+    await sellItem(id, qty, () => {
       document.getElementById("sellTabQty").value = 1;
     });
   }
@@ -2400,7 +2399,7 @@
       return;
     }
 
-    salesList.forEach(s => {
+    salesList.slice(0, 200).forEach(s => {
       const row = document.createElement("div");
       row.className = "history-row";
       const actorPart = (loggedAccount === "rukovoditel" && s.sold_by)
@@ -2425,7 +2424,7 @@
   }
 
   // ================= SUPABASE WRITE OPERATIONS =================
-  async function sellItem(itemId, qty, customPrice, onDone) {
+  async function sellItem(itemId, qty, onDone) {
     if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
     if (isBusy) return;
     const t = i18n[currentLang];
@@ -2446,7 +2445,7 @@
         return;
       }
 
-      const sellPrice = (!isNaN(customPrice) && customPrice >= 0) ? customPrice : (Number(freshItem.sell_price) || 0);
+      const sellPrice = Number(freshItem.sell_price) || 0;
       const totalSum = qty * sellPrice;
 
       const { error: updErr } = await sb
@@ -2502,16 +2501,16 @@
     const item = inventory.find(i => i.id === id);
     if (!item) return;
     const t = i18n[currentLang];
+    const partStr = item.partiya ? ` (${item.partiya})` : "";
     document.getElementById("transferItemInfo").textContent =
-      `${item.model} • ${item.size} (${item.partiya}) — ${item.qty} ${t.pcs}`;
+      `${item.model} • ${item.size}${partStr} — ${item.qty} ${t.pcs}`;
 
     const sel = document.getElementById("modalTransferTo");
-    const curWh = normWh(item.warehouse);
     const options = [
       { v: "main", label: t.main_wh },
       { v: "uzum", label: t.uzum_wh },
       { v: "vulkan", label: t.vulkan_wh }
-    ].filter(o => o.v !== curWh);
+    ].filter(o => o.v !== item.warehouse);
 
     sel.innerHTML = options.map(o => `<option value="${o.v}">${o.label}</option>`).join("");
     document.getElementById("modalTransferQty").value = 1;
@@ -2529,9 +2528,9 @@
   function populateTabTransfer() {
     const sel = document.getElementById("opTransferItem");
     const t = i18n[currentLang];
-    const items = inventory.filter(i => normWh(i.warehouse) === "main" && i.qty > 0);
+    const items = inventory.filter(i => i.warehouse === "main" && i.qty > 0);
     sel.innerHTML = items.length
-      ? items.map(i => `<option value="${i.id}">${esc(i.model)} ${esc(i.size)} (${esc(i.partiya)}) — ${i.qty} ${t.pcs}</option>`).join("")
+      ? items.map(i => `<option value="${i.id}">${esc(i.model)} ${esc(i.size)} ${i.partiya ? "(" + esc(i.partiya) + ")" : ""} — ${i.qty} ${t.pcs}</option>`).join("")
       : `<option value="">${t.empty_cards}</option>`;
     syncTabTransferMax();
   }
@@ -2580,7 +2579,7 @@
         await loadAllData(false);
         return;
       }
-      if (normWh(freshItem.warehouse) === toWh) return;
+      if (freshItem.warehouse === toWh) return;
 
       const { error: decErr } = await sb
         .from("bars_inventory")
@@ -2705,7 +2704,7 @@
       }
 
       const inCatalog = catalog.some(
-        c => String(c.model || "").toLowerCase() === model.toLowerCase() && String(c.size || "").toLowerCase() === size.toLowerCase()
+        c => (c.model || "").toLowerCase() === model.toLowerCase() && (c.size || "").toLowerCase() === size.toLowerCase()
       );
       if (!inCatalog) {
         await sb.from("bars_catalog").insert({ brand: "BARS", model, size });
@@ -2751,7 +2750,7 @@
     setSyncState("syncing");
     try {
       const exists = catalog.some(
-        c => String(c.model || "").toLowerCase() === model.toLowerCase() && String(c.size || "").toLowerCase() === size.toLowerCase()
+        c => (c.model || "").toLowerCase() === model.toLowerCase() && (c.size || "").toLowerCase() === size.toLowerCase()
       );
       if (!exists) {
         const { error: catErr } = await sb.from("bars_catalog").insert({ brand: "BARS", model, size });
