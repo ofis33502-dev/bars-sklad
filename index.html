@@ -884,6 +884,9 @@
       align-items: center;
       justify-content: center;
       user-select: none;
+      touch-action: manipulation;
+      position: relative;
+      z-index: 2;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
@@ -1907,16 +1910,27 @@
     if (isReadOnly()) return showToast(i18n[currentLang].err_readonly);
     const inp = document.getElementById(id);
     if (!inp) return;
-    const step = parseFloat(inp.getAttribute("step")) || 1;
-    const min = inp.hasAttribute("min") ? parseFloat(inp.getAttribute("min")) : -Infinity;
-    const max = inp.hasAttribute("max") && inp.getAttribute("max") !== "" ? parseFloat(inp.getAttribute("max")) : Infinity;
+    const stepAttr = parseFloat(inp.getAttribute("step"));
+    const step = (!isNaN(stepAttr) && stepAttr > 0) ? stepAttr : 1;
+    const minAttr = inp.hasAttribute("min") ? parseFloat(inp.getAttribute("min")) : NaN;
+    const min = !isNaN(minAttr) ? minAttr : -Infinity;
+    const maxAttr = (inp.hasAttribute("max") && inp.getAttribute("max") !== "") ? parseFloat(inp.getAttribute("max")) : NaN;
+    const max = !isNaN(maxAttr) ? maxAttr : Infinity;
     let cur = parseFloat(inp.value);
     if (isNaN(cur)) {
       cur = dir > 0 ? (min > 0 ? min - step : 0) : (min > 0 ? min : 0);
     }
     let next = cur + dir * step;
     if (next < min) next = min;
-    if (next > max) next = max;
+    if (next > max) {
+      next = max;
+      if (dir > 0 && isFinite(max)) {
+        const msg = currentLang === "uz"
+          ? `Омборда фақат ${max} дона бор`
+          : `На складе только ${max} шт`;
+        showToast(msg);
+      }
+    }
     inp.value = next;
   }
 
